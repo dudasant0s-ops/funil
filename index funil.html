@@ -1,0 +1,1941 @@
+<!doctype html>
+<html lang="pt-BR">
+<script>try{var t=localStorage.getItem("funis.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Monte funis com etapas ligadas, grupos e ícones personalizados.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M8 9h16l-6 7v6l-4 2v-8z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Estúdio de Funis</title>
+<style>
+:root{
+  --bg:#f5f5f7; --surface:#ffffff; --surface-2:#fbfbfd; --ink:#1d1d1f; --ink-2:#6e6e73; --ink-3:#86868b;
+  --line:rgba(0,0,0,.09); --line-2:rgba(0,0,0,.18); --dot:rgba(0,0,0,.13); --glass:rgba(251,251,253,.78);
+  --tile:#1d1d1f; --tile-ink:#ffffff; --group:rgba(0,0,0,.028); --group-hot:rgba(0,0,0,.06);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06); --shadow-lift:0 2px 4px rgba(0,0,0,.06),0 18px 40px rgba(0,0,0,.12);
+  --danger:#d70015;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#000000; --surface:#1c1c1e; --surface-2:#161617; --ink:#f5f5f7; --ink-2:#a1a1a6; --ink-3:#6e6e73;
+  --line:rgba(255,255,255,.1); --line-2:rgba(255,255,255,.22); --dot:rgba(255,255,255,.13); --glass:rgba(22,22,23,.78);
+  --tile:#f5f5f7; --tile-ink:#000000; --group:rgba(255,255,255,.035); --group-hot:rgba(255,255,255,.08);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.4); --shadow-lift:0 2px 4px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.6);
+  --danger:#ff453a;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000000; --surface:#1c1c1e; --surface-2:#161617; --ink:#f5f5f7; --ink-2:#a1a1a6; --ink-3:#6e6e73;
+  --line:rgba(255,255,255,.1); --line-2:rgba(255,255,255,.22); --dot:rgba(255,255,255,.13); --glass:rgba(22,22,23,.78);
+  --tile:#f5f5f7; --tile-ink:#000000; --group:rgba(255,255,255,.035); --group-hot:rgba(255,255,255,.08);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.4); --shadow-lift:0 2px 4px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.6);
+  --danger:#ff453a;
+}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,textarea,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+
+.app{height:100%;display:grid;grid-template-columns:260px 1fr auto;grid-template-rows:52px 1fr;grid-template-areas:"bar bar bar" "side stage insp"}
+.app.side-off{grid-template-columns:0 1fr auto}
+
+/* top bar — frosted, like apple.com's global nav */
+.bar{grid-area:bar;display:flex;align-items:center;gap:10px;padding-inline:16px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);z-index:30}
+.brand{font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.sep{width:1px;height:18px;background:var(--line-2)}
+.fname{flex:0 1 320px;min-width:60px;border:0;background:transparent;font-size:15px;font-weight:600;letter-spacing:-.015em;padding:6px 8px;border-radius:8px}
+.fname:hover{background:var(--line)} .fname:focus{background:var(--surface);outline:none;box-shadow:0 0 0 1px var(--line-2)}
+.status{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.bar-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
+.icon-btn:hover{background:var(--line)}
+.icon-btn svg{width:18px;height:18px}
+.pill{height:32px;padding-inline:14px;border-radius:980px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--surface);white-space:nowrap}
+.pill:hover{border-color:var(--ink-3)}
+.pill.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.primary:hover{opacity:.86}
+.pill svg{width:14px;height:14px}
+.pill.danger{color:var(--danger)}
+
+/* sidebar */
+.side{grid-area:side;border-right:1px solid var(--line);background:var(--surface-2);overflow:hidden auto;display:flex;flex-direction:column;z-index:20}
+.app.side-off .side{border:0}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 10px}
+.side-head h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em}
+.flist{display:flex;flex-direction:column;gap:2px;padding:0 8px 16px}
+.fitem{display:flex;align-items:center;gap:4px;border-radius:10px}
+.fitem:hover{background:var(--line)}
+.fitem.on{background:var(--ink);color:var(--bg)}
+.fitem .fopen{flex:1;text-align:left;padding:10px;min-width:0}
+.fitem .ft{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fitem .fm{display:block;font-size:12px;opacity:.6;margin-top:2px;font-variant-numeric:tabular-nums}
+.fitem .fdel{width:28px;height:28px;margin-right:6px;border-radius:50%;display:grid;place-items:center;opacity:0;font-size:12px}
+.fitem:hover .fdel,.fitem .fdel:focus-visible,.fitem .fdel.confirm{opacity:.8}
+.fitem .fdel.confirm{width:auto;padding-inline:10px;border-radius:980px;background:var(--danger);color:#fff;opacity:1}
+.fitem .fdel svg{width:14px;height:14px}
+.newbox{margin:4px 16px 16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.newbox p{margin:0 0 2px;font-size:12px;color:var(--ink-2)}
+.side-foot{margin-top:auto;padding:16px;font-size:12px;color:var(--ink-3);line-height:1.5}
+
+/* stage */
+.stage{grid-area:stage;position:relative;overflow:hidden;touch-action:none;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.panning{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;overflow:visible;pointer-events:none}
+.edge{fill:none;stroke:var(--ink-3);stroke-width:1.6}
+.edge.sel{stroke:var(--ink);stroke-width:2.4}
+.ehit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.temp{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:5 5}
+.arrow{fill:var(--ink-3)} .arrow.sel{fill:var(--ink)}
+.elabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:600;letter-spacing:.01em;padding:3px 8px;border-radius:980px;background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.elabel.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.group{position:absolute;border-radius:22px;background:var(--group);border:1px solid var(--line);cursor:move}
+.group.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.group.hot{background:var(--group-hot);border-style:dashed;border-color:var(--ink-3)}
+.g-head{position:absolute;left:20px;top:16px;right:20px;display:flex;align-items:baseline;gap:8px}
+.g-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-count{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.g-resize{position:absolute;right:4px;bottom:4px;width:22px;height:22px;cursor:nwse-resize;display:grid;place-items:center;color:var(--ink-3)}
+.g-resize svg{width:10px;height:10px}
+
+.node{position:absolute;width:232px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);cursor:default;transition:box-shadow .2s}
+.node:hover{box-shadow:var(--shadow-lift)}
+.node.sel{box-shadow:0 0 0 2px var(--ink),var(--shadow-lift)}
+.node.dragging{box-shadow:var(--shadow-lift);cursor:grabbing;transition:none}
+.n-top{display:flex;gap:12px;align-items:center;padding:14px 14px 12px}
+.tile{flex:none;width:38px;height:38px;border-radius:10px;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center;overflow:hidden}
+.tile svg{width:20px;height:20px}
+.tile.custom{background:#fff;border:1px solid var(--line)}
+.tile img{width:100%;height:100%;object-fit:contain;padding:4px}
+.n-text{min-width:0}
+.n-title{font-weight:600;font-size:14px;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.n-sub{font-size:12px;color:var(--ink-2);margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
+.n-metric{display:flex;align-items:baseline;gap:6px;padding:10px 14px 13px;border-top:1px solid var(--line)}
+.n-metric b{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.n-metric span{font-size:12px;color:var(--ink-3)}
+.port{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);cursor:crosshair;opacity:0;transition:opacity .15s,transform .15s}
+.port::after{content:"";position:absolute;inset:-10px}
+.port.r{right:-8px;top:50%;margin-top:-7px}
+.port.b{bottom:-8px;left:50%;margin-left:-7px}
+.node:hover .port,.node.sel .port,.stage.connecting .port{opacity:1}
+.port:hover{transform:scale(1.25);background:var(--ink)}
+.node.target{box-shadow:0 0 0 2px var(--ink),var(--shadow-lift)}
+
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:980px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:var(--shadow);cursor:default}
+.zoom button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.zoom button:hover{background:var(--line)}
+.zoom svg{width:16px;height:16px}
+.zoom output{min-width:44px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.hint{position:absolute;left:16px;bottom:16px;font-size:12px;color:var(--ink-3);max-width:calc(100% - 400px);pointer-events:none;line-height:1.4}
+@media (max-width:1100px){.hint{display:none}}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;cursor:default}
+.empty h3{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}
+.empty p{color:var(--ink-2);margin:0 auto 20px;max-width:40ch;font-size:15px;line-height:1.5}
+.empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* inspector */
+.insp{grid-area:insp;width:320px;border-left:1px solid var(--line);background:var(--surface-2);overflow:auto;z-index:20}
+.insp-in{padding:20px 18px 28px;display:flex;flex-direction:column;gap:18px}
+.insp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.eyebrow{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
+.insp h3{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label,.lbl{font-size:12px;font-weight:500;color:var(--ink-2)}
+.fld input,.fld textarea,.fld select{width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:9px 11px;font-size:14px;outline:none}
+.fld textarea{resize:vertical;min-height:60px;line-height:1.4}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.ic{position:relative;aspect-ratio:1;max-width:100%;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.ic:hover{border-color:var(--ink-3)}
+.ic.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ic svg{width:18px;height:18px}
+.ic img{width:100%;height:100%;object-fit:contain;padding:6px;border-radius:10px}
+.ic.on img{background:#fff}
+.ic.up{border-style:dashed;color:var(--ink-2)}
+.ic .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px;line-height:18px;text-align:center;opacity:0}
+.ic:hover .x,.ic .x:focus-visible{opacity:1}
+.links{display:flex;flex-direction:column;gap:6px}
+.link-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px}
+.link-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link-row small{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.link-row button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--ink-3)}
+.link-row button:hover{background:var(--line);color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line);padding-top:16px}
+.muted{color:var(--ink-3);font-size:12px;line-height:1.5;margin:0}
+.scrim{display:none}
+
+/* minimized steps (bubbles) */
+.node.min{width:64px;height:64px;background:none;border:0;box-shadow:none;border-radius:50%}
+.node.min:hover,.node.min.sel{box-shadow:none}
+.bubble{position:relative;width:64px;height:64px;border-radius:50%;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1.2)}
+.bubble svg{width:26px;height:26px}
+.bubble.custom{background:#fff;border:1px solid var(--line)}
+.bubble img{width:38px;height:38px;object-fit:contain}
+.node.min:hover .bubble{transform:scale(1.08)}
+.node.min.sel .bubble{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.badge{position:absolute;top:-4px;right:-8px;min-width:24px;height:22px;padding:0 6px;border-radius:980px;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);font-size:11px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.b-title{position:absolute;top:72px;left:50%;transform:translateX(-50%);width:160px;text-align:center;font-size:12px;font-weight:600;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.node.min .port.b{display:none}
+.node:not(.min){cursor:pointer}
+.viewing .n-min{display:none}
+.n-top{padding-right:36px}
+.n-min{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--ink-3);opacity:0;transition:opacity .15s}
+.n-min svg{width:14px;height:14px}
+.node:hover .n-min,.node.sel .n-min,.n-min:focus-visible{opacity:1}
+.n-min:hover{background:var(--line);color:var(--ink)}
+.node.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1.15) both;animation-delay:var(--d,0ms)}
+@keyframes pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+.marquee{position:absolute;border:1px solid var(--ink);background:var(--group-hot);border-radius:6px;pointer-events:none;z-index:5}
+.stage.hand,.stage.space{cursor:grab}
+.stage.hand .node,.stage.hand .group,.stage.space .node,.stage.space .group{cursor:grab}
+.zoom .zsep{width:1px;height:18px;background:var(--line-2);margin-inline:2px}
+.zoom button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* pastel colors, fold badge, card extras */
+.node.tinted{background:var(--c);border-color:rgba(0,0,0,.07);color:#1d1d1f}
+.node.tinted .n-sub{color:rgba(29,29,31,.66)}
+.node.tinted .n-metric,.node.tinted .n-extra{border-top-color:rgba(0,0,0,.08)}
+.node.tinted .n-metric span,.node.tinted .n-extra{color:rgba(29,29,31,.58)}
+.node.tinted .tile{background:#1d1d1f;color:#fff}
+.n-fold{position:absolute;top:10px;right:10px;height:22px;min-width:22px;padding:0 7px;border-radius:980px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 3px var(--surface)}
+.node.tinted .n-fold{background:#1d1d1f;color:#fff;box-shadow:0 0 0 3px var(--c)}
+.n-fold:hover{transform:scale(1.06)}
+.n-extra{display:flex;gap:12px;align-items:center;padding:8px 14px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.n-extra span{display:inline-flex;align-items:center;gap:4px}
+.n-extra svg{width:13px;height:13px}
+.head-tools{display:flex;align-items:center;gap:2px}
+#iTrash:hover{color:var(--danger)}
+.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor;background:transparent;flex:none}
+.dot span{background:currentColor!important}
+.dot span{width:10px;height:10px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.dot.off span{transform:scale(0)}
+.dot.off{border-style:dashed;color:var(--ink)}
+.dot.off::after{content:"+";position:absolute;font-size:14px;font-weight:600;line-height:1}
+.dot{position:relative}
+.dot:hover{background:var(--line)}
+.seqcap{margin:4px 0 0;font-size:12px;color:var(--ink-3);line-height:1.4}
+.seqbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface);text-align:left}
+.seqbtn:hover{border-color:var(--ink)}
+.seqbtn.off{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seqbtn.off .dot{border-color:var(--bg)}
+.seqtxt{display:flex;flex-direction:column;gap:1px}
+.seqtxt b{font-size:14px;font-weight:600}
+.seqtxt small{font-size:12px;opacity:.65}
+.n-tog{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1.5px solid var(--ink);display:grid;place-items:center;z-index:2;box-shadow:var(--shadow)}
+.n-tog span{width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.n-tog:hover{transform:scale(1.15)}
+.n-tog.off{border-style:dashed}
+.n-tog.off span{transform:scale(0)}
+.insp-head{align-items:flex-start}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:28px;height:28px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.08);position:relative}
+.sw.none{background:var(--surface);border:1px dashed var(--line-2)}
+.sw.none::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:1.5px;background:var(--ink-3);transform:rotate(45deg)}
+.sw.on{box-shadow:0 0 0 2px var(--surface-2),0 0 0 4px var(--ink)}
+.att-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.att{position:relative}
+.att-open{display:block;width:100%;aspect-ratio:1;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.att-open img{width:100%;height:100%;object-fit:cover;display:block}
+.att-x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;line-height:20px;text-align:center;opacity:0}
+.att:hover .att-x,.att-x:focus-visible,.link-row:hover .att-x{opacity:1}
+.file-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink);text-decoration:none;min-width:0}
+.file-row:hover{border-color:var(--ink-3)}
+.file-row .ft{flex:none;width:30px;height:30px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:9px;font-weight:700;letter-spacing:.04em}
+.file-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-row small{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.link-row a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:500}
+.link-row a:hover{text-decoration:underline}
+.link-row .att-x{position:static;opacity:.5;background:none;color:var(--ink-3);width:22px;height:22px;line-height:22px}
+.addlink{display:grid;grid-template-columns:1fr;gap:6px}
+.addlink input{border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:8px 10px;font-size:13px;min-width:0;outline:none}
+.addlink input:focus{border-color:var(--ink)}
+.addlink .pill{justify-self:start}
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.82);display:grid;grid-template-rows:auto 1fr;padding:16px;gap:12px}
+.lb-bar{display:flex;align-items:center;gap:10px;color:#f5f5f7;font-size:13px}
+.lb-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-bar a,.lb-bar button{color:#f5f5f7;border:1px solid rgba(255,255,255,.3);border-radius:980px;padding:6px 12px;text-decoration:none;font-size:13px}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;place-self:center;border-radius:8px}
+
+/* login */
+.auth{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+.auth-card{width:min(380px,100%);display:flex;flex-direction:column;gap:14px;text-align:center}
+.auth-logo{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);display:grid;place-items:center;margin:0 auto 6px}
+.auth-logo svg{width:28px;height:28px}
+.auth h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.auth-sub{margin:0 0 6px;color:var(--ink-2);font-size:15px;line-height:1.45}
+.auth-fields{display:flex;flex-direction:column;gap:10px;text-align:left}
+.auth-fields>div{display:flex;flex-direction:column;gap:6px}
+.auth-fields label{font-size:12px;font-weight:500;color:var(--ink-2)}
+.auth-fields input{width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:12px;padding:12px 14px;font-size:15px;outline:none}
+.auth-fields input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
+.auth-err{margin:0;padding:10px 12px;border-radius:12px;background:var(--line);color:var(--danger);font-size:13px;line-height:1.4;text-align:left}
+.auth-ok{color:var(--ink)}
+.auth-go{height:46px;font-size:15px;justify-content:center;width:100%}
+.auth-link{font-size:13px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;align-self:center;padding:4px}
+.who{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--ink-2)}
+.who span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* view-only mode */
+.viewing #btnPaste,.viewing #addNode,.viewing #addGroup,.viewing .port,.viewing .g-resize,.viewing #newFunnel,.viewing #newBox,.viewing .fdel,.viewing .hint,.viewing .side-foot{display:none!important}
+.viewing .node,.viewing .group{cursor:pointer}
+.viewing .fname{pointer-events:none}
+.viewing [data-new]{display:none}
+.mode-chip{display:none;height:24px;padding-inline:10px;border-radius:980px;border:1px solid var(--line-2);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);align-items:center;white-space:nowrap}
+.viewing .mode-chip{display:inline-flex}
+.pill.ghost{border-color:transparent;background:transparent}
+.pill.ghost:hover{background:var(--line)}
+.pill[disabled]{opacity:.4;cursor:default}
+.kv{display:flex;flex-direction:column;gap:4px}
+.kv .big{font-size:28px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kv p{margin:0;color:var(--ink-2);line-height:1.45}
+
+/* dialog */
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet{width:min(460px,100%);max-height:100%;overflow:auto;background:var(--surface);border-radius:22px;box-shadow:var(--shadow-lift);padding:24px;display:flex;flex-direction:column;gap:16px;border:1px solid var(--line)}
+.sheet h3{margin:0;font-size:24px;font-weight:700;letter-spacing:-.025em}
+.sheet p{margin:0;color:var(--ink-2);line-height:1.5}
+.copyrow{display:flex;gap:8px}
+.copyrow input{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--surface-2);border-radius:10px;padding:9px 11px;font-size:13px}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.5;color:var(--ink)}
+.steps li::marker{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.sheet-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.toast-act{margin-left:12px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:980px;font-size:13px;font-weight:500;z-index:70;box-shadow:var(--shadow-lift);max-width:calc(100% - 32px);text-align:center}
+
+@media (max-width:760px){
+  .pill .txt{display:none}
+  .pill{padding-inline:10px}
+  .app,.app.side-off{grid-template-columns:1fr;grid-template-areas:"bar" "stage"}
+  .side{position:fixed;left:0;top:52px;bottom:0;width:min(300px,86vw);transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow-lift)}
+  .app.side-on .side{transform:none}
+  .app.side-on .scrim{display:block;position:fixed;inset:52px 0 0;background:rgba(0,0,0,.25);z-index:15}
+  .insp{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:62%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:var(--shadow-lift);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .brand,.sep,.status{display:none}
+  .pill .lbl-long{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div id="app" class="app">
+  <header class="bar">
+    <button id="btnSide" class="icon-btn" aria-label="Mostrar ou ocultar funis" title="Funis">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+    </button>
+    <span class="brand">Estúdio de Funis</span>
+    <span class="sep"></span>
+    <input id="fname" class="fname" aria-label="Nome do funil" placeholder="Sem título">
+    <span id="status" class="status" aria-live="polite"></span>
+    <span class="mode-chip">Visualização</span>
+    <div class="bar-actions">
+      <button id="btnTheme" class="icon-btn" aria-label="Mudar tema" title="Tema: automático">
+        <svg id="thIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></svg>
+      </button>
+      <button id="btnMode" class="pill ghost" hidden title="Alternar entre editar e visualizar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="txt" id="btnModeTxt">Visualizar</span>
+      </button>
+      <button id="btnCopy" class="pill primary" hidden title="Salvar uma cópia editável nos seus funis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="txt">Salvar cópia</span>
+      </button>
+      <button id="btnPaste" class="pill" hidden title="Colar as etapas copiadas neste funil (⌘V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg><span class="txt" id="btnPasteTxt">Colar</span>
+      </button>
+      <button id="btnShare" class="pill" title="Compartilhar link de visualização">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="txt">Compartilhar</span>
+      </button>
+      <button id="btnPdf" class="pill" title="Exportar funil em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg><span class="txt">PDF</span>
+      </button>
+      <button id="addGroup" class="pill" title="Adicionar grupo (encaixe etapas dentro)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5" stroke-dasharray="3 3"/></svg><span class="txt">Grupo</span>
+      </button>
+      <button id="addNode" class="pill primary" title="Adicionar etapa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg><span>Etapa</span>
+      </button>
+    </div>
+  </header>
+
+  <aside id="side" class="side" aria-label="Seus funis">
+    <div class="side-head"><h2>Funis</h2>
+      <button id="newFunnel" class="icon-btn" aria-label="Novo funil" title="Novo funil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div id="newBox" class="newbox" hidden>
+      <p>Começar um novo funil</p>
+      <button class="pill primary" data-new="blank">Em branco</button>
+      <button class="pill" data-new="tpl">Modelo: captação de leads</button>
+    </div>
+    <div id="flist" class="flist"></div>
+    <div class="side-foot">
+      <div class="who" id="whoBox" hidden><span id="who"></span><button class="pill" id="btnLogout">Sair</button></div>
+      <p style="margin:0 0 10px">Seus funis e anexos ficam salvos neste navegador. Para levar a outro computador, baixe um backup (inclui os anexos) e importe lá.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="bkOut">Baixar backup</button><button class="pill" id="bkIn">Importar</button></div>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="stage" class="stage" aria-label="Quadro do funil">
+    <div id="world" class="world">
+      <div id="groups"></div>
+      <svg id="edges"><defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="arrSel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow sel" d="M0 0L10 5L0 10z"/></marker>
+      </defs><g id="eg"></g></svg>
+      <div id="labels"></div>
+      <div id="nodes"></div>
+    </div>
+    <div id="empty" class="empty" hidden><div>
+      <h3>Monte seu primeiro funil.</h3>
+      <p>Etapas, ligações e grupos — do primeiro anúncio até o contrato assinado.</p>
+      <div class="row"><button class="pill primary" data-new="blank">Funil em branco</button><button class="pill" data-new="tpl">Usar modelo</button></div>
+    </div></div>
+    <div id="loading" class="empty"><p>Carregando seus funis…</p></div>
+    <p class="hint">Clique numa etapa para editar · a bolinha ● no canto do card minimiza ou abre o que vem depois · arraste no vazio para selecionar várias · Espaço + arrastar move o quadro</p>
+    <div class="zoom">
+      <button id="tHand" aria-pressed="false" aria-label="Mover o quadro" title="Mover o quadro (Espaço)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-8a1.5 1.5 0 0 1 3 0V12M14 11.5v-6a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.6 15.4a1.6 1.6 0 0 1 2.5-2L8 15.5"/></svg></button>
+      <button id="zCollapse" aria-label="Minimizar todas as sequências" title="Minimizar todas as sequências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4"/></svg></button>
+      <button id="zExpand" aria-label="Abrir todas as sequências" title="Abrir todas as sequências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="7" height="10" rx="2"/><rect x="14" y="7" width="7" height="10" rx="2"/></svg></button>
+      <span class="zsep"></span>
+      <button id="zOut" aria-label="Diminuir zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+      <output id="zVal">100%</output>
+      <button id="zIn" aria-label="Aumentar zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zFit" aria-label="Enquadrar tudo" title="Enquadrar tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </main>
+
+  <aside id="insp" class="insp" hidden aria-label="Detalhes"></aside>
+  <div id="shareModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="sheet">
+      <div><div class="eyebrow">Compartilhar</div><h3 id="shTitle">Link de visualização</h3></div>
+      <p>Quem abrir este link vê o funil <b id="shName"></b> pronto, sem poder editar nada — e pode salvar uma cópia para si.</p>
+      <div class="copyrow"><input id="shLink" readonly aria-label="Link do funil"><button class="pill primary" id="shCopy">Copiar</button></div>
+      <p class="muted">O funil vai dentro do próprio link: é só enviar, sem login. Quem abrir vê exatamente como está agora — se você editar depois, gere e envie um link novo. Links das etapas vão juntos; arquivos anexados (PDFs e imagens) ficam só no seu navegador — para mandar, use o PDF ou o backup.</p>
+      <p class="muted" id="shLong" hidden>Este link ficou longo por causa dos ícones personalizados. Se algum app cortar o link, envie por e-mail ou use ícones da biblioteca.</p>
+      <div class="sheet-foot"><button class="pill" id="shPreview">Ver como convidado</button><button class="pill primary" id="shClose">Pronto</button></div>
+    </div>
+  </div>
+  <div id="auth" class="auth" hidden>
+    <form class="auth-card" id="authForm" novalidate>
+      <div class="auth-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></div>
+      <h1 id="authTitle">Estúdio de Funis</h1>
+      <p class="auth-sub" id="authSub">Entre para ver seus funis.</p>
+      <div class="auth-fields" id="authFields"></div>
+      <p class="auth-err" id="authErr" hidden></p>
+      <button class="pill primary auth-go" id="authGo" type="submit">Entrar</button>
+      <button class="auth-link" type="button" id="authAlt">Esqueci minha senha</button>
+    </form>
+  </div>
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Imagem anexada">
+    <div class="lb-bar"><span id="lbName"></span><a id="lbOpen" target="_blank" rel="noopener">Abrir em nova aba</a><button id="lbClose">Fechar</button></div>
+    <img id="lbImg" alt="">
+  </div>
+  <input type="file" id="attFile" accept="application/pdf,image/*" multiple hidden>
+  <div id="toast" class="toast" hidden role="status"></div>
+  <input type="file" id="iconFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const uid = p => p + Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const snap = v => Math.round(v / 8) * 8;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const NW = 232, MIN = 64;
+const PASTEL = { rosa: ['Rosa', '#F8D7DD'], pessego: ['Pêssego', '#FBDCC8'], manteiga: ['Manteiga', '#FAEFC3'], pistache: ['Pistache', '#DCEDCB'], menta: ['Menta', '#CBEBDF'], ceu: ['Céu', '#CFE4F4'], lavanda: ['Lavanda', '#E1DAF4'], lilas: ['Lilás', '#EFD8EE'], areia: ['Areia', '#ECE4D8'], nevoa: ['Névoa', '#DDE3E9'] };
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const isImg = a => /^image\//.test(a.type || '');
+const extOf = a => ((a.name || '').split('.').pop() || 'arq').slice(0, 4).toUpperCase();
+const CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17a1.7 1.7 0 0 1-2.4-2.4L15 7"/></svg>';
+const LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+function descendants(id, out) { const seen = new Set(), q = [...(out[id] || [])]; while (q.length) { const t = q.shift(); if (seen.has(t) || t === id) continue; seen.add(t); (out[t] || []).forEach(x => q.push(x)); } return seen.size; }
+const NWf = n => n.min ? MIN : NW;
+const NH = n => n.min ? MIN : (H[n.id] || 110);
+function graph(f) { const out = {}, inc = {}; f.edges.forEach(e => { (out[e.from] = out[e.from] || []).push(e.to); (inc[e.to] = inc[e.to] || []).push(e.from); }); return { out, inc }; }
+/* a step is visible when a path of open (non-minimized) steps leads to it from a starting step */
+function computeVis(f) {
+  const { out, inc } = graph(f), byId = Object.fromEntries(f.nodes.map(n => [n.id, n]));
+  const vis = new Set(), q = [];
+  const walk = () => { while (q.length) { const id = q.shift(), n = byId[id]; if (!n || n.fold || n.min) continue; (out[id] || []).forEach(t => { if (byId[t] && !vis.has(t)) { vis.add(t); q.push(t); } }); } };
+  f.nodes.forEach(n => { if (!inc[n.id]) { vis.add(n.id); q.push(n.id); } });
+  walk();
+  const reach = new Set(f.nodes.filter(n => !inc[n.id]).map(n => n.id)), q2 = [...reach];
+  while (q2.length) { const id = q2.shift(); (out[id] || []).forEach(t => { if (!reach.has(t)) { reach.add(t); q2.push(t); } }); }
+  f.nodes.forEach(n => { if (!reach.has(n.id) && !vis.has(n.id)) { vis.add(n.id); q.push(n.id); } });
+  walk();
+  return vis;
+}
+function hiddenUnder(id, vis, out) {
+  const seen = new Set(), q = [...(out[id] || [])];
+  while (q.length) { const t = q.shift(); if (seen.has(t) || vis.has(t)) continue; seen.add(t); (out[t] || []).forEach(x => q.push(x)); }
+  return seen.size;
+}
+const visNodes = f => f.nodes.filter(n => !S.vis || S.vis.has(n.id));
+const key = (t, id) => (t === 'node' ? 'n:' : 'g:') + id;
+function isSel(t, id) { return (S.sel && S.sel.type === t && S.sel.id === id) || S.multi.has(key(t, id)); }
+function selKeys() { return S.multi.size ? [...S.multi] : (S.sel && S.sel.type !== 'edge' ? [key(S.sel.type, S.sel.id)] : []); }
+const CLIENT = uid('c');
+
+/* ---------- built-in icon library (generic glyphs) ---------- */
+const ICONS = {
+  anuncio:['Anúncio','<path d="M3 10.5v3a1 1 0 0 0 1 1h2.5l5 4V5.5l-5 4H4a1 1 0 0 0-1 1z"/><path d="M15 9a3.5 3.5 0 0 1 0 6M18 6a7.5 7.5 0 0 1 0 12"/>'],
+  site:['Site','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],
+  form:['Formulário','<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
+  chat:['Conversa','<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4.2A1.5 1.5 0 0 1 4 14.5z"/>'],
+  email:['E-mail','<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>'],
+  tel:['Ligação','<path d="M5 4h3.5l2 5-2.5 1.5a11 11 0 0 0 5.5 5.5L15 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'],
+  agenda:['Agenda','<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+  video:['Vídeo','<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'],
+  foto:['Foto','<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>'],
+  carrinho:['Carrinho','<path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>'],
+  pagamento:['Pagamento','<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'],
+  pessoa:['Lead','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
+  comunidade:['Comunidade','<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/>'],
+  doc:['Documento','<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'],
+  casa:['Imóvel','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>'],
+  chave:['Chave','<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>'],
+  auto:['Automação','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
+  filtro:['Filtro','<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'],
+  ok:['Concluído','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],
+  estrela:['Avaliação','<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/>'],
+  presente:['Oferta','<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C10 4 7 4 7 6s3 2 5 2zm0 0c2-4 5-4 5-2s-3 2-5 2z"/>'],
+  link:['Link','<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'],
+  grafico:['Métricas','<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>'],
+  bot:['Robô','<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9.5 13h.01M14.5 13h.01"/><circle cx="12" cy="3.5" r="1"/>'],
+  alvo:['Público','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>'],
+  sino:['Notificação','<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'],
+};
+const svgIcon = (k, w = 1.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${(ICONS[k] || ICONS.site)[1]}</svg>`;
+
+/* ---------- state ---------- */
+const BASE_URL = location.origin + location.pathname;
+/* attachments live in this browser's IndexedDB (localStorage is too small for PDFs) */
+const ATT_MAX = 50 * 1048576;
+const LocalAtt = (() => {
+  let dbp = null; const urls = {};
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('funis-anexos', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const run = async (mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction('files', mode), req = fn(t.objectStore('files')); t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return {
+    async put(blob, id = uid('a')) { await run('readwrite', st => st.put(blob, id)); return id; },
+    get: id => run('readonly', st => st.get(id)),
+    async url(id) { if (urls[id]) return urls[id]; try { const b = await this.get(id); return b ? (urls[id] = URL.createObjectURL(b)) : null; } catch { return null; } },
+    async del(id) { if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; } await run('readwrite', st => st.delete(id)); },
+  };
+})();
+/* ===== Supabase: login + cloud storage =====
+   Cole aqui a URL e a chave "anon public" do seu projeto (Project Settings → API). */
+const SB_URL = '';
+const SB_KEY = '';
+function sbConfig() { if (SB_URL && SB_KEY) return { url: SB_URL, key: SB_KEY }; try { return JSON.parse(localStorage.getItem('funis.sb') || 'null'); } catch { return null; } }
+let sb = null, user = null;
+const AttStore = LocalAtt;
+let SHARED = false;
+const S = { canAttach: 'indexedDB' in window, multi: new Set(), vis: null, visFor: null, popIds: new Set(), tool: 'select', canEdit: true, forceView: false, funnels: {}, icons: {}, currentId: null, sel: null, view: { x: 40, y: 40, k: 1 }, loaded: false, readOnly: false, iconTab: null };
+const H = {};            // measured node heights
+const timers = {};       // pending saves
+const pendingCreate = new Set();
+let db = null, revc = 0;
+const F = () => S.funnels[S.currentId];
+const viewing = () => !S.canEdit || S.forceView;
+function applyMode() {
+  setTimeout(() => refreshPasteBtn && refreshPasteBtn(), 0);
+  $('#app').classList.toggle('viewing', viewing());
+  $('#btnMode').hidden = !S.canEdit;
+  $('#btnModeTxt').textContent = S.forceView ? 'Editar' : 'Visualizar';
+  $('#fname').readOnly = viewing();
+}
+function toast(t, action, fn) {
+  const el = $('#toast'); el.textContent = t;
+  if (action) { const b = document.createElement('button'); b.className = 'toast-act'; b.textContent = action; b.onclick = () => { el.hidden = true; fn(); }; el.appendChild(b); }
+  el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, action ? 6000 : 2600);
+}
+const stage = $('#stage'), world = $('#world');
+
+function normalize(d, id) {
+  (Array.isArray(d.nodes) ? d.nodes : []).forEach(n => { if (n.min) { n.fold = true; delete n.min; } });
+  return { id, name: d.name || 'Sem título', nodes: Array.isArray(d.nodes) ? d.nodes : [], edges: Array.isArray(d.edges) ? d.edges : [],
+    groups: Array.isArray(d.groups) ? d.groups : [], updatedAt: d.updatedAt || 0, rev: d.rev || '' };
+}
+function plain(f) { return { name: f.name, nodes: f.nodes, edges: f.edges, groups: f.groups, updatedAt: f.updatedAt, rev: f.rev }; }
+
+/* ---------- persistence ---------- */
+function lsGet() { try { return JSON.parse(localStorage.getItem('funis.v1') || 'null'); } catch { return null; } }
+const synced = { f: {}, i: {} };
+let syncT = null, syncing = false, syncAgain = false;
+function lsSet() {
+  if (SHARED) return;
+  try { localStorage.setItem('funis.v1', JSON.stringify({ funnels: S.funnels, icons: S.icons })); setStatus('Salvo neste navegador'); }
+  catch { setStatus('Não consegui salvar: o espaço do navegador acabou. Baixe um backup.'); }
+}
+async function syncNow() {
+  syncT = null;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  try {
+    const now = new Date().toISOString();
+    const fUp = [], fDel = [], iUp = [], iDel = [];
+    for (const [id, f] of Object.entries(S.funnels)) { const j = JSON.stringify(plain(f)); if (synced.f[id] !== j) fUp.push({ id, data: JSON.parse(j), updated_at: now }); }
+    for (const id of Object.keys(synced.f)) if (!S.funnels[id]) fDel.push(id);
+    for (const [id, ic] of Object.entries(S.icons)) { const j = JSON.stringify(ic); if (synced.i[id] !== j) iUp.push({ id, name: ic.name, data: ic.data }); }
+    for (const id of Object.keys(synced.i)) if (!S.icons[id]) iDel.push(id);
+    if (iUp.length) { const { error } = await sb.from('icons').upsert(iUp); if (error) throw error; iUp.forEach(r => synced.i[r.id] = JSON.stringify({ name: r.name, data: r.data })); }
+    if (fUp.length) { const { error } = await sb.from('funnels').upsert(fUp); if (error) throw error; fUp.forEach(r => synced.f[r.id] = JSON.stringify(r.data)); }
+    if (fDel.length) { const { error } = await sb.from('funnels').delete().in('id', fDel); if (error) throw error; fDel.forEach(id => delete synced.f[id]); }
+    if (iDel.length) { const { error } = await sb.from('icons').delete().in('id', iDel); if (error) throw error; iDel.forEach(id => delete synced.i[id]); }
+    setStatus('Salvo na nuvem');
+  } catch (e) {
+    setStatus('Sem conexão — vou tentar salvar de novo');
+    clearTimeout(syncT); syncT = setTimeout(syncNow, 5000);
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; syncNow(); }
+  }
+}
+const pendingSync = () => !!syncT || syncing || Object.keys(timers).length > 0;
+window.addEventListener('beforeunload', e => { if (pendingSync()) { if (syncT) { clearTimeout(syncT); syncNow(); } e.preventDefault(); e.returnValue = ''; } });
+async function loadCloud() {
+  const [fr, ir] = await Promise.all([sb.from('funnels').select('id,data'), sb.from('icons').select('id,name,data')]);
+  if (fr.error) throw fr.error; if (ir.error) throw ir.error;
+  S.funnels = {}; S.icons = {}; synced.f = {}; synced.i = {};
+  fr.data.forEach(r => { S.funnels[r.id] = normalize(r.data || {}, r.id); synced.f[r.id] = JSON.stringify(plain(S.funnels[r.id])); });
+  ir.data.forEach(r => { S.icons[r.id] = { name: r.name, data: r.data }; synced.i[r.id] = JSON.stringify(S.icons[r.id]); });
+}
+function lastSet(id) { try { localStorage.setItem('funis.last', id); } catch {} }
+function lastGet() { try { return localStorage.getItem('funis.last'); } catch { return null; } }
+
+function setStatus(t) { $('#status').textContent = t; }
+function writeErr(e) {
+  if (e && (e.code === 'not_granted' || e.code === 'revoked')) { S.readOnly = true; setStatus('Somente leitura — suas alterações não são salvas'); }
+  else setStatus('Não foi possível salvar. Verifique a conexão e tente de novo.');
+}
+function save(id = S.currentId) {
+  const f = S.funnels[id]; if (!f || viewing()) return;
+  f.updatedAt = Date.now(); f.rev = CLIENT + ':' + (++revc);
+  setStatus('Salvando…');
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => {
+    delete timers[id];
+    if (db) db.collection('funnels').doc(id).set(plain(f)).then(() => { if (!S.readOnly) setStatus('Salvo'); }).catch(writeErr);
+    else lsSet();
+  }, 450);
+  renderSide();
+}
+
+/* share links carry the funnel inside the URL (#v=...) — no server needed */
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function encodeFunnel(f) {
+  const icons = {}; f.nodes.forEach(n => { if (n.icon && n.icon.startsWith('c:') && S.icons[n.icon.slice(2)]) icons[n.icon.slice(2)] = S.icons[n.icon.slice(2)]; });
+  const pf = plain(f); pf.nodes = pf.nodes.map(n => { const c = { ...n }; delete c.attachments; return c; });
+  const bytes = new TextEncoder().encode(JSON.stringify({ f: pf, i: icons }));
+  if ('CompressionStream' in window) {
+    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+    return 'z' + b64u(new Uint8Array(buf));
+  }
+  return 'j' + b64u(bytes);
+}
+async function decodeFunnel(code) {
+  let bytes = unb64u(code.slice(1));
+  if (code[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function loadLocal() {
+  S.funnels = {}; S.icons = {};
+  const l = lsGet();
+  if (l) { Object.entries(l.funnels || {}).forEach(([id, d]) => S.funnels[id] = normalize(d, id)); S.icons = l.icons || {}; }
+}
+async function boot() {
+  db = null; S.canEdit = true;
+  const h = location.hash;
+  if (h.startsWith('#v=')) {
+    try {
+      const data = await decodeFunnel(h.slice(3));
+      SHARED = true; S.canEdit = false;
+      S.funnels = { shared: normalize(data.f || {}, 'shared') }; S.icons = data.i || {};
+      S.currentId = 'shared';
+      applyMode(); $('#btnCopy').hidden = false; firstLoad(); return;
+    } catch { toast('Este link de visualização está incompleto ou corrompido.'); history.replaceState(null, '', BASE_URL); }
+  }
+  applyMode();
+  $('#btnCopy').hidden = true;
+  loadLocal();
+  firstLoad();
+}
+function loadLocal() {
+  S.funnels = {}; S.icons = {};
+  const l = lsGet();
+  if (l) { Object.entries(l.funnels || {}).forEach(([id, d]) => S.funnels[id] = normalize(d, id)); S.icons = l.icons || {}; }
+}
+
+/* ---------- login screen ---------- */
+let authMode = 'login';
+const AUTH = {
+  login: { title: 'Estúdio de Funis', sub: 'Entre para ver seus funis.', go: 'Entrar', alt: 'Esqueci minha senha',
+    fields: [['aEmail', 'E-mail', 'email', 'username'], ['aPass', 'Senha', 'password', 'current-password']] },
+  forgot: { title: 'Recuperar senha', sub: 'Enviamos um link para você criar uma senha nova.', go: 'Enviar link', alt: 'Voltar para o login',
+    fields: [['aEmail', 'E-mail', 'email', 'username']] },
+  newpass: { title: 'Nova senha', sub: 'Escolha uma senha com pelo menos 6 caracteres.', go: 'Salvar nova senha', alt: '',
+    fields: [['aPass', 'Nova senha', 'password', 'new-password']] },
+  setup: { title: 'Conectar ao Supabase', sub: 'Cole a URL do projeto e a chave anon public (Project Settings → API). Só precisa fazer isso uma vez neste navegador.', go: 'Conectar', alt: '',
+    fields: [['aUrl', 'URL do projeto', 'url', 'off'], ['aKey', 'Chave anon public', 'text', 'off']] },
+  error: { title: 'Algo deu errado', sub: '', go: 'Tentar de novo', alt: '', fields: [] },
+};
+function showAuth(mode, msg, ok) {
+  authMode = mode; const m = AUTH[mode];
+  $('#authTitle').textContent = m.title; $('#authSub').textContent = mode === 'error' ? '' : m.sub; $('#authSub').hidden = mode === 'error';
+  $('#authFields').innerHTML = m.fields.map(([id, label, type, ac]) => `<div><label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${ac}" ${type === 'email' ? 'inputmode="email"' : ''} required></div>`).join('');
+  $('#authGo').textContent = m.go; $('#authGo').disabled = false;
+  $('#authAlt').textContent = m.alt; $('#authAlt').hidden = !m.alt;
+  const err = $('#authErr'); err.hidden = !msg; err.textContent = msg || ''; err.classList.toggle('auth-ok', !!ok);
+  $('#loading').hidden = true; $('#auth').hidden = false;
+  const first = $('#authFields input'); if (first) setTimeout(() => first.focus(), 30);
+}
+function hideAuth() { $('#auth').hidden = true; }
+function authMsg(e) {
+  const t = (e && (e.message || e.error_description)) || '';
+  if (/invalid login credentials/i.test(t)) return 'E-mail ou senha incorretos.';
+  if (/email not confirmed/i.test(t)) return 'Este e-mail ainda não foi confirmado. No Supabase, crie o usuário com “Auto Confirm User” marcado.';
+  if (/rate limit|too many/i.test(t)) return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
+  if (/password/i.test(t) && /6/.test(t)) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (/fetch|network/i.test(t)) return 'Sem conexão com o servidor. Verifique a internet e a URL do projeto.';
+  return t || 'Não deu certo. Tente de novo.';
+}
+$('#authAlt').onclick = () => showAuth(authMode === 'login' ? 'forgot' : 'login');
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const go = $('#authGo'); go.disabled = true;
+  const v = id => ($('#' + id)?.value || '').trim();
+  try {
+    if (authMode === 'error') { location.reload(); return; }
+    if (authMode === 'setup') {
+      const url = v('aUrl').replace(/\/+$/, ''), key = v('aKey');
+      if (!/^https:\/\/.+/.test(url) || key.length < 20) throw { message: 'Confira a URL (começa com https://) e a chave anon public.' };
+      try { localStorage.setItem('funis.sb', JSON.stringify({ url, key })); } catch {}
+      location.reload(); return;
+    }
+    if (authMode === 'login') {
+      if (!v('aEmail') || !$('#aPass').value) throw { message: 'Preencha e-mail e senha.' };
+      const { data, error } = await sb.auth.signInWithPassword({ email: v('aEmail'), password: $('#aPass').value });
+      if (error) throw error;
+      await afterLogin(data.user); return;
+    }
+    if (authMode === 'forgot') {
+      if (!v('aEmail')) throw { message: 'Digite seu e-mail.' };
+      const { error } = await sb.auth.resetPasswordForEmail(v('aEmail'), { redirectTo: BASE_URL });
+      if (error) throw error;
+      showAuth('login', 'Se esse e-mail tiver acesso, o link de recuperação chega em instantes. Confira também o spam.', true); return;
+    }
+    if (authMode === 'newpass') {
+      const { error } = await sb.auth.updateUser({ password: $('#aPass').value });
+      if (error) throw error;
+      hideAuth(); toast('Senha alterada');
+      if (!user) { const { data } = await sb.auth.getUser(); if (data.user) await afterLogin(data.user); }
+      return;
+    }
+  } catch (err) {
+    go.disabled = false; const el = $('#authErr'); el.hidden = false; el.classList.remove('auth-ok'); el.textContent = authMsg(err);
+  }
+});
+async function startCloud() {
+  if (!window.supabase || !window.supabase.createClient) return showAuth('error', 'Não consegui carregar o sistema de login. Verifique sua internet e recarregue a página.');
+  const cfg = sbConfig();
+  if (!cfg) return showAuth('setup');
+  try { sb = window.supabase.createClient(cfg.url, cfg.key); }
+  catch { try { localStorage.removeItem('funis.sb'); } catch {} return showAuth('setup', 'A URL ou a chave não funcionaram. Cole de novo.'); }
+  let recovering = /type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange(ev => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; showAuth('newpass'); }
+    if (ev === 'SIGNED_OUT' && user) location.replace(BASE_URL);
+  });
+  const { data } = await sb.auth.getSession();
+  if (recovering) return showAuth('newpass');
+  if (!data.session) return showAuth('login');
+  await afterLogin(data.session.user);
+}
+async function afterLogin(u) {
+  user = u; hideAuth(); $('#loading').hidden = false; S.canAttach = true;
+  try { await loadCloud(); }
+  catch (e) {
+    const t = (e && e.message) || '';
+    return showAuth('error', /relation|does not exist|schema cache/i.test(t)
+      ? 'O banco de dados ainda não foi preparado. Rode o script supabase-setup.sql no SQL Editor do Supabase e tente de novo.'
+      : 'Não consegui carregar seus funis: ' + authMsg(e));
+  }
+  $('#who').textContent = u.email || ''; $('#whoBox').hidden = false;
+  // first login: bring along what was saved in this browser before the cloud existed
+  let migrated = 0;
+  try {
+    if (!Object.keys(S.funnels).length && !localStorage.getItem('funis.migrated')) {
+      const l = lsGet();
+      if (l && l.funnels && Object.keys(l.funnels).length) {
+        Object.entries(l.funnels).forEach(([id, d]) => { S.funnels[id] = normalize(d, id); migrated++; });
+        Object.assign(S.icons, l.icons || {});
+        for (const fn of Object.values(S.funnels)) for (const n of fn.nodes) for (const a of (n.attachments || [])) {
+          try { const b = await LocalAtt.get(a.id); if (b) await AttStore.put(b, a.id); } catch {}
+        }
+      }
+      localStorage.setItem('funis.migrated', '1');
+    }
+  } catch {}
+  // a "Salvar cópia" from a shared link that was waiting for login
+  try {
+    const pc = sessionStorage.getItem('funis.pendingCopy');
+    if (pc) {
+      sessionStorage.removeItem('funis.pendingCopy');
+      const { f, icons } = JSON.parse(pc), id = uid('f');
+      Object.assign(S.icons, icons || {});
+      S.funnels[id] = normalize({ ...f, updatedAt: Date.now() }, id); lastSet(id);
+      setTimeout(() => toast('Cópia salva nos seus funis'), 300);
+    }
+  } catch {}
+  firstLoad();
+  if (migrated) { lsSet(); setTimeout(() => toast(`${migrated} funi${migrated === 1 ? 'l deste navegador foi enviado' : 's deste navegador foram enviados'} para a nuvem`), 400); }
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !user || SHARED || pendingSync() || drag) return;
+  try {
+    const cur = S.currentId; await loadCloud();
+    S.currentId = S.funnels[cur] ? cur : null; if (!S.currentId) pickDefault();
+    if (S.sel && !findSel()) S.sel = null;
+    const typing = $('#insp').contains(document.activeElement) || document.activeElement === $('#fname');
+    renderSide(); renderCanvas(); if (!typing) { renderInsp(); $('#fname').value = F() ? F().name : ''; }
+  } catch {}
+});
+$('#btnLogout').onclick = async () => { if (pendingSync()) await syncNow(); user = null; await sb.auth.signOut(); location.replace(BASE_URL); };
+function onFunnels(snap) {
+  const seen = new Set();
+  let curChanged = false;
+  snap.docs.forEach(d => {
+    seen.add(d.id); pendingCreate.delete(d.id);
+    const data = d.data() || {}; const cur = S.funnels[d.id];
+    if (cur && (timers[d.id] || (d.id === S.currentId && drag))) return;
+    if (cur && cur.rev && cur.rev === data.rev) return;
+    S.funnels[d.id] = normalize(data, d.id);
+    if (d.id === S.currentId) curChanged = true;
+  });
+  Object.keys(S.funnels).forEach(id => { if (!seen.has(id) && !pendingCreate.has(id) && !timers[id]) { delete S.funnels[id]; if (id === S.currentId) { S.currentId = null; curChanged = true; } } });
+  if (!S.loaded) return firstLoad();
+  if (!S.currentId) { pickDefault(); return render(true); }
+  if (curChanged) {
+    const f = F();
+    if (S.sel && f && !findSel()) S.sel = null;
+    const typing = $('#insp').contains(document.activeElement);
+    renderCanvas(); if (!typing) renderInsp();
+    if (document.activeElement !== $('#fname')) $('#fname').value = f ? f.name : '';
+  }
+  renderSide();
+}
+function pickDefault() {
+  const ids = Object.keys(S.funnels);
+  const last = lastGet();
+  S.currentId = ids.includes(last) ? last : ids.sort((a, b) => S.funnels[b].updatedAt - S.funnels[a].updatedAt)[0] || null;
+}
+function firstLoad() {
+  S.loaded = true; $('#loading').hidden = true;
+  if (!SHARED) {
+    if (!Object.keys(S.funnels).length) { const id = uid('f'); S.funnels[id] = normalize({ ...templateFunnel(), updatedAt: Date.now() }, id); lsSet(); }
+    pickDefault();
+  }
+  render(true);
+  setStatus(SHARED ? '' : 'Salvo neste navegador');
+}
+
+/* ---------- templates ---------- */
+function blankFunnel() {
+  return { name: 'Novo funil', groups: [], edges: [], nodes: [{ id: uid('n'), x: 80, y: 120, title: 'Primeira etapa', sub: 'Clique para editar', metric: '', metricLabel: '', icon: 'b:anuncio', groupId: null }] };
+}
+function templateFunnel() {
+  const g1 = uid('g'), g2 = uid('g'), g3 = uid('g');
+  const n = [
+    ['Anúncio pago', 'Tráfego pago · público local', '8.400', 'alcance', 'anuncio', 72, 96, g1],
+    ['Conteúdo orgânico', 'Reels, stories e posts', '3.100', 'visualizações', 'video', 72, 272, g1],
+    ['Página do imóvel', 'Landing page com fotos e planta', '1.250', 'visitas', 'site', 408, 184, null],
+    ['Conversa com corretor', 'Primeiro atendimento', '310', 'leads', 'chat', 744, 96, g2],
+    ['Visita agendada', 'Tour no imóvel', '64', 'visitas', 'agenda', 744, 272, g2],
+    ['Proposta enviada', 'Negociação e condições', '18', 'propostas', 'doc', 1080, 96, g3],
+    ['Contrato assinado', 'Venda fechada', '7', 'vendas', 'chave', 1080, 272, g3],
+  ].map(r => ({ id: uid('n'), title: r[0], sub: r[1], metric: r[2], metricLabel: r[3], icon: 'b:' + r[4], x: r[5], y: r[6], groupId: r[7] }));
+  const e = (a, b) => ({ id: uid('e'), from: n[a].id, to: n[b].id, label: '' });
+  return { name: 'Captação de leads', nodes: n,
+    groups: [{ id: g1, title: 'Atração', x: 40, y: 40, w: 296, h: 400 }, { id: g2, title: 'Relacionamento', x: 712, y: 40, w: 296, h: 400 }, { id: g3, title: 'Fechamento', x: 1048, y: 40, w: 296, h: 400 }],
+    edges: [e(0, 2), e(1, 2), e(2, 3), e(3, 4), e(4, 5), e(5, 6)] };
+}
+function createFunnel(kind) {
+  const id = uid('f');
+  const base = kind === 'tpl' ? templateFunnel() : blankFunnel();
+  S.funnels[id] = normalize({ ...base, updatedAt: Date.now() }, id);
+  pendingCreate.add(id);
+  openFunnel(id); save(id);
+  $('#newBox').hidden = true;
+  if (innerWidth <= 760) $('#app').classList.remove('side-on');
+}
+function openFunnel(id) { S.currentId = id; S.sel = null; lastSet(id); render(true); }
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#v=')) location.reload(); });
+
+/* ---------- rendering ---------- */
+function render(fit) {
+  renderSide();
+  const f = F();
+  $('#empty').hidden = !!f || !S.loaded;
+  $('#fname').value = f ? f.name : ''; $('#fname').disabled = !f;
+  $('#addNode').disabled = $('#addGroup').disabled = $('#btnPdf').disabled = $('#btnShare').disabled = !f;
+  renderCanvas(); renderInsp();
+  if (fit) requestAnimationFrame(fitView);
+}
+function renderCanvas() { renderGroups(); renderNodes(); renderEdges(); }
+
+function renderSide() {
+  const ids = Object.keys(S.funnels).sort((a, b) => S.funnels[b].updatedAt - S.funnels[a].updatedAt);
+  const fmt = t => t ? new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
+  $('#flist').innerHTML = ids.map(id => { const f = S.funnels[id]; return `
+    <div class="fitem ${id === S.currentId ? 'on' : ''}" data-id="${id}">
+      <button class="fopen"><span class="ft">${esc(f.name)}</span><span class="fm">${f.nodes.length} etapa${f.nodes.length === 1 ? '' : 's'} · ${fmt(f.updatedAt)}</span></button>
+      <button class="fdel" aria-label="Excluir funil" title="Excluir funil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    </div>`; }).join('') || '<p class="muted" style="padding:8px 10px">Nenhum funil ainda.</p>';
+}
+
+function iconHTML(icon) {
+  if (icon && icon.startsWith('c:') && S.icons[icon.slice(2)]) return `<div class="tile custom"><img alt="" src="${esc(S.icons[icon.slice(2)].data)}"></div>`;
+  const k = icon && icon.startsWith('b:') ? icon.slice(2) : 'site';
+  return `<div class="tile">${svgIcon(k)}</div>`;
+}
+
+function renderGroups() {
+  const f = F(); if (!f) { $('#groups').innerHTML = ''; return; }
+  $('#groups').innerHTML = f.groups.map(g => {
+    const c = f.nodes.filter(n => n.groupId === g.id).length;
+    return `<div class="group ${isSel('group', g.id) ? 'sel' : ''}" data-id="${g.id}" style="left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px">
+      <div class="g-head"><span class="g-title">${esc(g.title)}</span><span class="g-count">${c}</span></div>
+      <div class="g-resize" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 1L1 9M9 5L5 9"/></svg></div></div>`;
+  }).join('');
+}
+
+function renderNodes() {
+  const f = F(); if (!f) { $('#nodes').innerHTML = ''; S.vis = null; return; }
+  const { out } = graph(f), vis = computeVis(f), prev = S.vis;
+  const fresh = prev && S.visFor === f.id ? f.nodes.filter(n => vis.has(n.id) && !prev.has(n.id)).map(n => n.id) : [];
+  S.vis = vis; S.visFor = f.id;
+  if (fresh.length) { S.popIds = new Set(fresh); clearTimeout(S.popT); S.popT = setTimeout(() => { S.popIds = new Set(); document.querySelectorAll('.node.pop').forEach(el => el.classList.remove('pop')); }, 900); }
+  if (S.sel?.type === 'node' && !vis.has(S.sel.id)) S.sel = null;
+  [...S.multi].forEach(k => { if (k.startsWith('n:') && !vis.has(k.slice(2))) S.multi.delete(k); });
+  const minIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
+  $('#nodes').innerHTML = f.nodes.filter(n => vis.has(n.id)).map(n => {
+    const pop = S.popIds.has(n.id), d = pop ? Math.min(fresh.indexOf(n.id), 8) * 45 : 0;
+    const cls = `node${n.min ? ' min' : ''}${isSel('node', n.id) ? ' sel' : ''}${pop ? ' pop' : ''}`;
+    if (n.min) {
+      const hid = hiddenUnder(n.id, vis, out);
+      const custom = n.icon && n.icon.startsWith('c:') && S.icons[n.icon.slice(2)];
+      const glyph = custom ? `<img alt="" src="${esc(custom.data)}">` : svgIcon(n.icon && n.icon.startsWith('b:') ? n.icon.slice(2) : 'site');
+      return `<div class="${cls}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;--d:${d}ms" title="${hid ? `Clique para abrir · ${hid} etapa${hid > 1 ? 's' : ''} dentro` : 'Clique para abrir'} · duplo clique para editar">
+        <div class="bubble${custom ? ' custom' : ''}">${glyph}${hid ? `<span class="badge">+${hid}</span>` : ''}</div>
+        <div class="b-title">${esc(n.title) || 'Sem nome'}</div><span class="port r" title="Arraste para ligar"></span></div>`;
+    }
+    const tint = n.color && PASTEL[n.color];
+    return `<div class="${cls}${tint ? ' tinted' : ''}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;--d:${d}ms${tint ? ';--c:' + tint[1] : ''}">
+      <div class="n-top">${iconHTML(n.icon)}<div class="n-text"><div class="n-title">${esc(n.title) || 'Sem nome'}</div>${n.sub ? `<div class="n-sub">${esc(n.sub)}</div>` : ''}</div></div>
+      ${n.metric || n.metricLabel ? `<div class="n-metric"><b>${esc(n.metric)}</b><span>${esc(n.metricLabel)}</span></div>` : ''}
+      ${(n.attachments || []).length || (n.links || []).length ? `<div class="n-extra">${(n.attachments || []).length ? `<span title="Anexos">${CLIP}${n.attachments.length}</span>` : ''}${(n.links || []).length ? `<span title="Links">${LINK}${n.links.length}</span>` : ''}</div>` : ''}
+      ${n.fold && hiddenUnder(n.id, vis, out) ? `<button class="n-fold" data-fold="${n.id}" title="Sequência minimizada — clique para abrir">+${hiddenUnder(n.id, vis, out)}</button>` : ((out[n.id] || []).length ? `<button class="n-tog${n.fold ? ' off' : ''}" data-fold="${n.id}" title="${n.fold ? 'Abrir' : 'Minimizar'} o que vem depois desta etapa" aria-label="${n.fold ? 'Abrir' : 'Minimizar'} sequência"><span></span></button>` : '')}
+      <span class="port r" title="Arraste para ligar"></span><span class="port b" title="Arraste para ligar"></span>
+    </div>`;
+  }).join('');
+  $('#nodes').querySelectorAll('.node:not(.min)').forEach(el => H[el.dataset.id] = el.offsetHeight);
+}
+/* click = open editor · the ● in the editor folds/unfolds what comes after the step */
+function tapNode(id) { editNode(id); }
+function toggleNode(id) {
+  const f = F(), n = f && f.nodes.find(x => x.id === id); if (!n) return;
+  const { out } = graph(f);
+  if (!(out[id] || []).length) return;
+  if (n.fold) n.fold = false;
+  else {
+    n.fold = true;
+    // what disappears also folds, so it re-opens one level at a time
+    const vis = computeVis(f);
+    f.nodes.forEach(x => { if (!vis.has(x.id) && (out[x.id] || []).length) x.fold = true; });
+  }
+  renderCanvas(); renderInsp(); save();
+}
+function editNode(id) {
+  const f = F(), n = f && f.nodes.find(x => x.id === id); if (!n) return;
+  S.multi = new Set(); S.sel = { type: 'node', id }; markSel(); renderEdges(); renderInsp();
+}
+function setMin(ids, val) {
+  const f = F(); if (!f) return;
+  const { out } = graph(f);
+  f.nodes.forEach(n => { if (ids.includes(n.id)) n.fold = val && !!(out[n.id] || []).length; });
+  renderCanvas(); renderInsp(); save();
+}
+
+const num = s => { const v = parseFloat(String(s ?? '').replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : NaN; };
+function conv(f, e) {
+  if (e.label) return e.label;
+  const a = f.nodes.find(n => n.id === e.from), b = f.nodes.find(n => n.id === e.to);
+  const va = num(a?.metric), vb = num(b?.metric);
+  if (!(va > 0) || isNaN(vb)) return '';
+  const p = vb / va * 100;
+  return (p >= 10 || p === 0 ? p.toFixed(0) : p.toFixed(1)).replace('.', ',') + '%';
+}
+function anchors(a, b) {
+  const ha = NH(a), hb = NH(b), wa = NWf(a), wb = NWf(b);
+  const acy = a.y + ha / 2, bcy = b.y + hb / 2, acx = a.x + wa / 2, bcx = b.x + wb / 2;
+  if (b.x >= a.x + wa + 24) return [{ x: a.x + wa, y: acy, d: 'r' }, { x: b.x, y: bcy, d: 'l' }];
+  if (b.x + wb + 24 <= a.x) return [{ x: a.x, y: acy, d: 'l' }, { x: b.x + wb, y: bcy, d: 'r' }];
+  if (bcy >= acy) return [{ x: acx, y: a.y + ha, d: 'b' }, { x: bcx, y: b.y, d: 't' }];
+  return [{ x: acx, y: a.y, d: 't' }, { x: bcx, y: b.y + hb, d: 'b' }];
+}
+const DIR = { r: [1, 0], l: [-1, 0], b: [0, 1], t: [0, -1] };
+function curve(p, q) {
+  const dist = Math.hypot(q.x - p.x, q.y - p.y), o = Math.max(30, dist * 0.4);
+  const c1 = { x: p.x + DIR[p.d][0] * o, y: p.y + DIR[p.d][1] * o };
+  const c2 = { x: q.x + DIR[q.d][0] * o, y: q.y + DIR[q.d][1] * o };
+  return { c1, c2, d: `M${p.x},${p.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${q.x},${q.y}`, mid: { x: (p.x + 3 * c1.x + 3 * c2.x + q.x) / 8, y: (p.y + 3 * c1.y + 3 * c2.y + q.y) / 8 } };
+}
+function renderEdges() {
+  const f = F(); const eg = $('#eg');
+  if (!f) { eg.innerHTML = ''; $('#labels').innerHTML = ''; return; }
+  let minX = 0, minY = 0, maxX = 100, maxY = 100;
+  visNodes(f).forEach(n => { minX = Math.min(minX, n.x); minY = Math.min(minY, n.y); maxX = Math.max(maxX, n.x + NWf(n)); maxY = Math.max(maxY, n.y + NH(n) + (n.min ? 40 : 0)); });
+  const pad = 400, L = minX - pad, T = minY - pad;
+  const svg = $('#edges');
+  svg.style.left = L + 'px'; svg.style.top = T + 'px';
+  svg.setAttribute('width', maxX - minX + pad * 2); svg.setAttribute('height', maxY - minY + pad * 2);
+  eg.setAttribute('transform', `translate(${-L} ${-T})`);
+  let paths = '', labels = '';
+  f.edges.forEach(e => {
+    const a = f.nodes.find(n => n.id === e.from), b = f.nodes.find(n => n.id === e.to);
+    if (!a || !b || (S.vis && (!S.vis.has(a.id) || !S.vis.has(b.id)))) return;
+    const [p, q] = anchors(a, b), c = curve(p, q);
+    const sel = S.sel?.type === 'edge' && S.sel.id === e.id;
+    paths += `<path class="edge ${sel ? 'sel' : ''}" d="${c.d}" marker-end="url(#${sel ? 'arrSel' : 'arr'})"/><path class="ehit" data-id="${e.id}" d="${c.d}"/>`;
+    const t = conv(f, e);
+    if (t) labels += `<div class="elabel ${sel ? 'sel' : ''}" data-id="${e.id}" style="left:${c.mid.x}px;top:${c.mid.y}px">${esc(t)}</div>`;
+  });
+  eg.innerHTML = paths + (drag?.kind === 'connect' ? `<path class="temp" id="temp"/>` : '');
+  $('#labels').innerHTML = labels;
+}
+function applyView() {
+  const { x, y, k } = S.view;
+  world.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+  stage.style.backgroundSize = `${22 * k}px ${22 * k}px`;
+  stage.style.backgroundPosition = `${x}px ${y}px`;
+  $('#zVal').textContent = Math.round(k * 100) + '%';
+}
+function fitView() {
+  const f = F(); const r = stage.getBoundingClientRect();
+  if (!f || (!f.nodes.length && !f.groups.length)) { S.view = { x: 40, y: 40, k: 1 }; return applyView(); }
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  visNodes(f).forEach(n => { a = Math.min(a, n.x); b = Math.min(b, n.y); c = Math.max(c, n.x + NWf(n)); d = Math.max(d, n.y + NH(n) + (n.min ? 40 : 0)); });
+  f.groups.forEach(g => { a = Math.min(a, g.x); b = Math.min(b, g.y); c = Math.max(c, g.x + g.w); d = Math.max(d, g.y + g.h); });
+  const pad = 56, k = clamp(Math.min((r.width - pad * 2) / (c - a), (r.height - pad * 2) / (d - b)), 0.3, 1.1);
+  S.view = { k, x: (r.width - (c - a) * k) / 2 - a * k, y: (r.height - (d - b) * k) / 2 - b * k };
+  applyView();
+}
+function zoomAt(sx, sy, factor) {
+  const k2 = clamp(S.view.k * factor, 0.25, 2.2);
+  const wx = (sx - S.view.x) / S.view.k, wy = (sy - S.view.y) / S.view.k;
+  S.view = { k: k2, x: sx - wx * k2, y: sy - wy * k2 }; applyView();
+}
+function toWorld(cx, cy) { const r = stage.getBoundingClientRect(); return { x: (cx - r.left - S.view.x) / S.view.k, y: (cy - r.top - S.view.y) / S.view.k }; }
+
+/* ---------- selection & inspector ---------- */
+function findSel() {
+  const f = F(); if (!f || !S.sel) return null;
+  const list = { node: f.nodes, edge: f.edges, group: f.groups }[S.sel.type];
+  return list && list.find(x => x.id === S.sel.id);
+}
+function markSel() {
+  document.querySelectorAll('.node').forEach(el => el.classList.toggle('sel', isSel('node', el.dataset.id)));
+  document.querySelectorAll('.group').forEach(el => el.classList.toggle('sel', isSel('group', el.dataset.id)));
+}
+function select(sel) { S.multi = new Set(); S.sel = sel; markSel(); renderEdges(); renderInsp(); }
+function setMulti(keys) {
+  keys = [...keys];
+  if (keys.length === 1) return select({ type: keys[0][0] === 'n' ? 'node' : 'group', id: keys[0].slice(2) });
+  if (!keys.length) return select(null);
+  S.sel = null; S.multi = new Set(keys); markSel(); renderEdges(); renderInsp();
+}
+function field(id, label, val, ph = '', tag = 'input') {
+  return `<div class="fld"><label for="${id}">${label}</label>${tag === 'textarea' ? `<textarea id="${id}" rows="2" placeholder="${esc(ph)}">${esc(val)}</textarea>` : `<input id="${id}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off">`}</div>`;
+}
+function iconPickerHTML(cur) {
+  const custom = Object.entries(S.icons);
+  return `<div class="fld"><span class="lbl">Suas plataformas</span><div class="icons" id="myIcons">
+      <button class="ic up" id="upIcon" title="Enviar ícone (PNG, JPG, SVG)" aria-label="Enviar ícone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg></button>
+      ${custom.map(([id, ic]) => `<button class="ic ${cur === 'c:' + id ? 'on' : ''}" data-icon="c:${id}" title="${esc(ic.name)}"><img alt="${esc(ic.name)}" src="${esc(ic.data)}"><span class="x" data-delicon="${id}" role="button" tabindex="0" aria-label="Remover ícone">×</span></button>`).join('')}
+    </div>${custom.length ? '' : '<p class="muted">Envie o logo de qualquer plataforma que você usa — ele fica disponível em todos os funis.</p>'}</div>
+    <div class="fld"><span class="lbl">Biblioteca</span><div class="icons">
+      ${Object.keys(ICONS).map(k => `<button class="ic ${cur === 'b:' + k ? 'on' : ''}" data-icon="b:${k}" title="${ICONS[k][0]}" aria-label="${ICONS[k][0]}">${svgIcon(k)}</button>`).join('')}
+    </div></div>`;
+}
+function refreshIconPicker() {
+  const box = $('#iconBox'); const n = findSel();
+  if (box && n && S.sel.type === 'node') box.innerHTML = iconPickerHTML(n.icon);
+}
+function seqHead(f, it) {
+  const { out } = graph(f);
+  if (!(out[it.id] || []).length) return { dot: '', cap: `<p class="seqcap">Sem próximas etapas ligadas — ligue uma etapa depois desta para poder minimizar a sequência.</p>` };
+  const hid = hiddenUnder(it.id, S.vis || computeVis(f), out), all = descendants(it.id, out);
+  return {
+    dot: '',
+    cap: `<button class="seqbtn ${it.fold ? 'off' : ''}" id="iFold" aria-pressed="${!it.fold}">
+      <span class="dot ${it.fold ? 'off' : ''}"><span></span></span>
+      <span class="seqtxt"><b>${it.fold ? 'Abrir sequência' : 'Minimizar sequência'}</b><small>${it.fold ? `${hid} etapa${hid === 1 ? '' : 's'} escondida${hid === 1 ? '' : 's'} depois desta` : `${all} etapa${all === 1 ? '' : 's'} depois desta`}</small></span>
+    </button>`
+  };
+}
+function attsHTML(it, editable) {
+  const atts = it.attachments || [], imgs = atts.filter(isImg), files = atts.filter(a => !isImg(a));
+  const x = id => editable ? `<button class="att-x" data-delatt="${id}" aria-label="Remover anexo">×</button>` : '';
+  if (!atts.length && !editable) return '';
+  return `<div class="fld"><span class="lbl">Anexos</span>
+    ${imgs.length ? `<div class="att-grid">${imgs.map(a => `<div class="att"><button class="att-open" data-view="${a.id}" title="${esc(a.name)}"><img alt="${esc(a.name)}" data-src="${a.id}"></button>${x(a.id)}</div>`).join('')}</div>` : ''}
+    ${files.length ? `<div class="links">${files.map(a => `<div class="att"><a class="file-row" data-href="${a.id}" target="_blank" rel="noopener" title="Abrir ${esc(a.name)}"><span class="ft">${esc(extOf(a))}</span><span>${esc(a.name)}</span><small>${fmtSize(a.size || 0)}</small></a>${x(a.id)}</div>`).join('')}</div>` : ''}
+    ${editable && S.canAttach ? `<button class="pill" id="iAttach">${CLIP}Anexar PDF ou imagem</button>` : ''}
+    ${editable && !S.canAttach ? '<p class="muted">Anexos não estão disponíveis nesta visualização.</p>' : ''}</div>`;
+}
+function linksHTML(it, editable) {
+  const links = it.links || [];
+  if (!links.length && !editable) return '';
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  return `<div class="fld"><span class="lbl">Links</span>
+    ${links.length ? `<div class="links">${links.map(l => `<div class="link-row">${LINK.replace('<svg', '<svg style="width:14px;height:14px;flex:none;color:var(--ink-3)"')}<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}">${esc(l.title || host(l.url) || l.url)}</a><small>${esc(l.title ? host(l.url) : '')}</small>${editable ? `<button class="att-x" data-dellink="${l.id}" aria-label="Remover link">×</button>` : ''}</div>`).join('')}</div>` : ''}
+    ${editable ? `<div class="addlink"><input id="lnUrl" type="url" placeholder="Cole um link (https://…)" autocomplete="off"><input id="lnTitle" placeholder="Nome do link (opcional)" autocomplete="off"><button class="pill" id="lnAdd">Adicionar</button></div>` : ''}</div>`;
+}
+function colorHTML(it) {
+  return `<div class="fld"><span class="lbl">Cor</span><div class="swatches">
+    <button class="sw none ${!it.color ? 'on' : ''}" data-color="" title="Sem cor" aria-label="Sem cor"></button>
+    ${Object.entries(PASTEL).map(([k, [name, hex]]) => `<button class="sw ${it.color === k ? 'on' : ''}" data-color="${k}" title="${name}" aria-label="${name}" style="--c:${hex}"></button>`).join('')}
+  </div></div>`;
+}
+function hydrateAtts(root) {
+  root.querySelectorAll('img[data-src]').forEach(img => AttStore.url(img.dataset.src).then(u => { if (u) img.src = u; else img.alt = 'Arquivo indisponível'; }));
+  root.querySelectorAll('a[data-href]').forEach(a => AttStore.url(a.dataset.href).then(u => { if (u) a.href = u; else { a.removeAttribute('target'); a.querySelector('small').textContent = 'indisponível'; } }));
+}
+function renderInsp() {
+  const f = F(), it = findSel(), el = $('#insp');
+  if (f && S.multi.size > 1) {
+    const ns = [...S.multi].filter(k => k[0] === 'n').map(k => k.slice(2)), gs = [...S.multi].filter(k => k[0] === 'g');
+    el.hidden = false;
+    el.innerHTML = `<div class="insp-in"><div class="insp-head"><div><div class="eyebrow">Seleção</div><h3>${S.multi.size} itens</h3></div><button class="icon-btn" id="iClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="muted">${ns.length} etapa${ns.length === 1 ? '' : 's'}${gs.length ? ` e ${gs.length} grupo${gs.length > 1 ? 's' : ''}` : ''}. Arraste qualquer um deles para mover todos juntos. ⌘C copia, e ⌘V cola em outro funil.</p>
+      ${ns.length ? `<div class="links">${ns.map(id => { const n = f.nodes.find(x => x.id === id); return n ? `<div class="link-row"><span>${esc(n.title)}</span><small>${esc(n.metric)}</small></div>` : ''; }).join('')}</div>` : ''}
+      ${viewing() ? '' : `<div class="actions">${ns.length ? '<button class="pill primary" id="mCopy">Copiar</button><button class="pill" id="mNewF">Novo funil com estas etapas</button><button class="pill" id="mGroup">Agrupar</button><button class="pill" id="mMin">Minimizar sequências</button><button class="pill" id="mMax">Abrir sequências</button>' : ''}<button class="pill danger" id="mDel">Excluir</button></div>`}</div>`;
+    return;
+  }
+  if (!f || !it) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  const trash = viewing() ? '' : `<button class="icon-btn" id="iTrash" aria-label="Excluir" title="Excluir (tecla Delete)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`;
+  const close = `<div class="head-tools">${trash}<button class="icon-btn" id="iClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  let h = '';
+  if (viewing()) {
+    if (S.sel.type === 'node') {
+      const outs = f.edges.filter(e => e.from === it.id), ins = f.edges.filter(e => e.to === it.id);
+      const g = f.groups.find(x => x.id === it.groupId);
+      const row = (e, other, arrow) => other ? `<div class="link-row"><span>${arrow} ${esc(other.title)}</span><small>${esc(conv(f, e))}</small></div>` : '';
+      const sq = seqHead(f, it);
+      h = `<div class="insp-head"><div><div class="eyebrow">Etapa${g ? ' · ' + esc(g.title) : ''}</div><h3>${esc(it.title) || 'Sem nome'}</h3>${sq.cap}</div><div class="head-tools">${sq.dot}${close}</div></div>
+        ${it.sub ? `<div class="kv"><p>${esc(it.sub)}</p></div>` : ''}
+        ${attsHTML(it, false)}${linksHTML(it, false)}
+        ${it.metric || it.metricLabel ? `<div class="kv"><span class="lbl">Resultado</span><span class="big">${esc(it.metric)}</span><p>${esc(it.metricLabel)}</p></div>` : ''}
+        ${ins.length ? `<div class="fld"><span class="lbl">Vem de</span><div class="links">${ins.map(e => row(e, f.nodes.find(n => n.id === e.from), '←')).join('')}</div></div>` : ''}
+        ${outs.length ? `<div class="fld"><span class="lbl">Segue para</span><div class="links">${outs.map(e => row(e, f.nodes.find(n => n.id === e.to), '→')).join('')}</div></div>` : ''}`;
+    } else if (S.sel.type === 'edge') {
+      const a = f.nodes.find(n => n.id === it.from), b = f.nodes.find(n => n.id === it.to);
+      h = `<div class="insp-head"><div><div class="eyebrow">Ligação</div><h3>${esc(a?.title)} → ${esc(b?.title)}</h3></div>${close}</div>
+        ${conv(f, it) ? `<div class="kv"><span class="lbl">${it.label ? 'Rótulo' : 'Conversão'}</span><span class="big">${esc(conv(f, it))}</span></div>` : ''}`;
+    } else {
+      const kids = f.nodes.filter(n => n.groupId === it.id);
+      h = `<div class="insp-head"><div><div class="eyebrow">Grupo</div><h3>${esc(it.title)}</h3></div>${close}</div>
+        <div class="links">${kids.map(k => `<div class="link-row"><span>${esc(k.title)}</span><small>${esc(k.metric)} ${esc(k.metricLabel)}</small></div>`).join('') || '<p class="muted">Nenhuma etapa neste grupo.</p>'}</div>`;
+    }
+  } else if (S.sel.type === 'node') {
+    const outs = f.edges.filter(e => e.from === it.id);
+    const opts = f.nodes.filter(n => n.id !== it.id && !outs.some(e => e.to === n.id));
+    const sq = seqHead(f, it);
+    h = `<div class="insp-head"><div><div class="eyebrow">Etapa</div><h3 id="iHead">${esc(it.title) || 'Sem nome'}</h3>${sq.cap}</div><div class="head-tools">${sq.dot}${close}</div></div>
+      ${colorHTML(it)}
+      ${field('iTitle', 'Nome', it.title, 'Ex.: Anúncio no feed')}
+      ${field('iSub', 'Descrição', it.sub, 'Plataforma, público, observação', 'textarea')}
+      <div class="two">${field('iMetric', 'Número', it.metric, '1.250')}${field('iMLabel', 'Unidade', it.metricLabel, 'leads')}</div>
+      ${attsHTML(it, true)}
+      ${linksHTML(it, true)}
+      <div class="fld"><label for="iGroup">Grupo</label><select id="iGroup"><option value="">Fora de grupo</option>${f.groups.map(g => `<option value="${g.id}" ${it.groupId === g.id ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}</select></div>
+      <div class="fld"><span class="lbl">Próximas etapas</span><div class="links">
+        ${outs.map(e => { const t = f.nodes.find(n => n.id === e.to); return t ? `<div class="link-row"><span>→ ${esc(t.title)}</span><small>${esc(conv(f, e))}</small><button data-unlink="${e.id}" aria-label="Remover ligação">×</button></div>` : ''; }).join('')}
+        ${opts.length ? `<select id="iLink" aria-label="Ligar a outra etapa"><option value="">+ Ligar a…</option>${opts.map(n => `<option value="${n.id}">${esc(n.title)}</option>`).join('')}</select>` : ''}
+      </div></div>
+      <div id="iconBox" style="display:flex;flex-direction:column;gap:14px">${iconPickerHTML(it.icon)}</div>
+      <div class="actions"><button class="pill" id="iNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Etapa seguinte</button><button class="pill" id="iDup">Duplicar</button><button class="pill" id="iCopy">Copiar</button><button class="pill danger" id="iDel">Excluir</button></div>`;
+  } else if (S.sel.type === 'edge') {
+    const a = f.nodes.find(n => n.id === it.from), b = f.nodes.find(n => n.id === it.to);
+    h = `<div class="insp-head"><div><div class="eyebrow">Ligação</div><h3>${esc(a?.title)} → ${esc(b?.title)}</h3></div>${close}</div>
+      ${field('eLabel', 'Rótulo', it.label, conv(f, { ...it, label: '' }) || 'Ex.: 30% ou "após 2 dias"')}
+      <p class="muted">Deixe em branco para mostrar a taxa de conversão calculada pelos números das etapas.</p>
+      <div class="actions"><button class="pill" id="eFlip">Inverter sentido</button><button class="pill danger" id="eDel">Excluir ligação</button></div>`;
+  } else {
+    const kids = f.nodes.filter(n => n.groupId === it.id);
+    h = `<div class="insp-head"><div><div class="eyebrow">Grupo</div><h3 id="iHead">${esc(it.title)}</h3></div>${close}</div>
+      ${field('gTitle', 'Nome do grupo', it.title, 'Ex.: Atração')}
+      <p class="muted">${kids.length ? `${kids.length} etapa${kids.length > 1 ? 's encaixadas' : ' encaixada'}: ${kids.map(k => esc(k.title)).join(', ')}.` : 'Arraste etapas para dentro do grupo para encaixá-las. Elas se movem junto com ele.'}</p>
+      <div class="actions"><button class="pill" id="gAdd">+ Etapa aqui</button><button class="pill danger" id="gDel">Excluir grupo</button></div>
+      <p class="muted">Excluir o grupo mantém as etapas no quadro.</p>`;
+  }
+  el.innerHTML = `<div class="insp-in">${h}</div>`;
+  hydrateAtts(el);
+}
+
+/* ---------- mutations ---------- */
+function groupAt(cx, cy, excludeId) {
+  const f = F(); let best = null;
+  f.groups.forEach(g => { if (g.id !== excludeId && cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h) { if (!best || g.w * g.h < best.w * best.h) best = g; } });
+  return best;
+}
+function fitGroupTo(g, n) {
+  const h = NH(n);
+  if (n.x < g.x + 16) { const d = g.x + 16 - n.x; g.x -= d; g.w += d; }
+  if (n.y < g.y + 48) { const d = g.y + 48 - n.y; g.y -= d; g.h += d; }
+  g.w = Math.max(g.w, n.x + NWf(n) + 32 - g.x); g.h = Math.max(g.h, n.y + h + 32 - g.y);
+  g.x = snap(g.x); g.y = snap(g.y); g.w = snap(g.w); g.h = snap(g.h);
+}
+function freeSpot(x, y) {
+  const f = F(); let tries = 0;
+  while (tries++ < 30 && f.nodes.some(n => Math.abs(n.x - x) < 40 && Math.abs(n.y - y) < 40)) { x += 24; y += 24; }
+  return { x: snap(x), y: snap(y) };
+}
+function addNode(at, opts = {}) {
+  const f = F(); if (!f) return;
+  let x, y, groupId = null;
+  const r = stage.getBoundingClientRect();
+  const selNode = S.sel?.type === 'node' ? findSel() : null;
+  const selGroup = S.sel?.type === 'group' ? findSel() : null;
+  if (at) { x = at.x - NW / 2; y = at.y - 50; }
+  else if (opts.after || (selNode && !opts.plain)) { const s = opts.after || selNode; x = s.x + NW + 96; y = s.y; }
+  else if (selGroup) { const k = f.nodes.filter(n => n.groupId === selGroup.id).length; x = selGroup.x + 32; y = selGroup.y + 56 + k * 160; groupId = selGroup.id; }
+  else { const w = toWorld(r.left + r.width / 2, r.top + r.height / 2); x = w.x - NW / 2; y = w.y - 60; }
+  const p = freeSpot(x, y);
+  const n = { id: uid('n'), x: p.x, y: p.y, title: 'Nova etapa', sub: '', metric: '', metricLabel: '', icon: 'b:site', groupId };
+  f.nodes.push(n);
+  const src = opts.after || (!at && selNode && !opts.plain ? selNode : null);
+  if (src) f.edges.push({ id: uid('e'), from: src.id, to: n.id, label: '' });
+  if (!groupId) { const g = groupAt(n.x + NW / 2, n.y + 50); if (g) n.groupId = g.id; }
+  S.sel = { type: 'node', id: n.id };
+  renderCanvas();
+  if (n.groupId) { fitGroupTo(f.groups.find(g => g.id === n.groupId), n); renderGroups(); }
+  renderInsp(); save();
+  const t = $('#iTitle'); if (t && innerWidth > 760) { t.focus(); t.select(); }
+}
+function addGroup() {
+  const f = F(); if (!f) return;
+  const r = stage.getBoundingClientRect(); const w = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+  const g = { id: uid('g'), title: 'Novo grupo', x: snap(w.x - 150), y: snap(w.y - 120), w: 296, h: 240 };
+  f.groups.push(g); S.sel = { type: 'group', id: g.id }; renderCanvas(); renderInsp(); save();
+  const t = $('#gTitle'); if (t && innerWidth > 760) { t.focus(); t.select(); }
+}
+let undoSnap = null;
+function undoDelete() {
+  if (!undoSnap) return; const { id, data } = undoSnap; undoSnap = null;
+  const f = S.funnels[id]; if (!f) return;
+  Object.assign(f, JSON.parse(data)); S.currentId = id; S.sel = null; S.multi = new Set();
+  render(); save(id); toast('Exclusão desfeita');
+}
+function deleteSel() {
+  const f = F(); if (!f) return;
+  const what = S.multi.size > 1 ? `${S.multi.size} itens excluídos` : S.sel?.type === 'edge' ? 'Ligação excluída' : S.sel?.type === 'group' ? 'Grupo excluído' : 'Etapa excluída';
+  undoSnap = { id: f.id, data: JSON.stringify({ nodes: f.nodes, edges: f.edges, groups: f.groups }) };
+  setTimeout(() => toast(what, 'Desfazer', undoDelete), 0);
+  if (S.multi.size > 1) {
+    const ns = new Set([...S.multi].filter(k => k[0] === 'n').map(k => k.slice(2))), gs = new Set([...S.multi].filter(k => k[0] === 'g').map(k => k.slice(2)));
+    f.nodes = f.nodes.filter(n => !ns.has(n.id)); f.edges = f.edges.filter(e => !ns.has(e.from) && !ns.has(e.to));
+    f.groups = f.groups.filter(g => !gs.has(g.id)); f.nodes.forEach(n => { if (gs.has(n.groupId)) n.groupId = null; });
+    S.multi = new Set(); S.sel = null; renderCanvas(); renderInsp(); save(); return;
+  }
+  const it = findSel(); if (!it) return;
+  if (S.sel.type === 'node') { f.nodes = f.nodes.filter(n => n.id !== it.id); f.edges = f.edges.filter(e => e.from !== it.id && e.to !== it.id); }
+  else if (S.sel.type === 'edge') f.edges = f.edges.filter(e => e.id !== it.id);
+  else { f.groups = f.groups.filter(g => g.id !== it.id); f.nodes.forEach(n => { if (n.groupId === it.id) n.groupId = null; }); }
+  S.sel = null; renderCanvas(); renderInsp(); save();
+}
+
+/* ---------- copy / paste between funnels ---------- */
+let CLIPBOARD = null;
+function getClip() { if (CLIPBOARD) return CLIPBOARD; try { return JSON.parse(localStorage.getItem('funis.clip') || 'null'); } catch { return null; } }
+function refreshPasteBtn() {
+  const c = getClip(), b = $('#btnPaste'); if (!b) return;
+  b.hidden = !c || !c.nodes || !c.nodes.length || viewing();
+  if (c && c.nodes) $('#btnPasteTxt').textContent = `Colar ${c.nodes.length} etapa${c.nodes.length === 1 ? '' : 's'}`;
+}
+function selectionPayload() {
+  const f = F(); if (!f) return null;
+  const keys = selKeys(); if (!keys.length) return null;
+  const gIds = new Set(keys.filter(k => k[0] === 'g').map(k => k.slice(2)));
+  const nIds = new Set(keys.filter(k => k[0] === 'n').map(k => k.slice(2)));
+  f.nodes.forEach(n => { if (gIds.has(n.groupId)) nIds.add(n.id); });
+  const nodes = f.nodes.filter(n => nIds.has(n.id)).map(n => JSON.parse(JSON.stringify(n)));
+  if (!nodes.length) return null;
+  nodes.forEach(n => { if (!gIds.has(n.groupId)) n.groupId = null; });
+  const groups = f.groups.filter(g => gIds.has(g.id)).map(g => ({ ...g }));
+  const edges = f.edges.filter(e => nIds.has(e.from) && nIds.has(e.to)).map(e => ({ ...e }));
+  return { nodes, groups, edges, icons: Object.fromEntries(nodes.filter(n => n.icon && n.icon.startsWith('c:') && S.icons[n.icon.slice(2)]).map(n => [n.icon.slice(2), S.icons[n.icon.slice(2)]])) };
+}
+function clipBounds(p) {
+  const xs = [...p.nodes.map(n => n.x), ...p.groups.map(g => g.x)], ys = [...p.nodes.map(n => n.y), ...p.groups.map(g => g.y)];
+  const xe = [...p.nodes.map(n => n.x + NW), ...p.groups.map(g => g.x + g.w)], ye = [...p.nodes.map(n => n.y + 130), ...p.groups.map(g => g.y + g.h)];
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xe) - Math.min(...xs), h: Math.max(...ye) - Math.min(...ys) };
+}
+function pasteInto(f, p, at) {
+  const nmap = {}, gmap = {};
+  p.nodes.forEach(n => nmap[n.id] = uid('n')); p.groups.forEach(g => gmap[g.id] = uid('g'));
+  const b = clipBounds(p), dx = snap(at.x - b.x), dy = snap(at.y - b.y);
+  const ng = p.groups.map(g => ({ ...g, id: gmap[g.id], x: g.x + dx, y: g.y + dy }));
+  const nn = p.nodes.map(n => ({ ...JSON.parse(JSON.stringify(n)), id: nmap[n.id], x: n.x + dx, y: n.y + dy, groupId: n.groupId ? (gmap[n.groupId] || null) : null }));
+  const ne = p.edges.map(e => ({ ...e, id: uid('e'), from: nmap[e.from], to: nmap[e.to] }));
+  f.groups.push(...ng); f.nodes.push(...nn); f.edges.push(...ne);
+  Object.entries(p.icons || {}).forEach(([id, ic]) => { if (!S.icons[id]) S.icons[id] = ic; });
+  return [...nn.map(n => 'n:' + n.id), ...ng.map(g => 'g:' + g.id)];
+}
+function copySel() {
+  const p = selectionPayload();
+  if (!p) return toast('Selecione uma ou mais etapas para copiar.');
+  CLIPBOARD = p; try { localStorage.setItem('funis.clip', JSON.stringify(p)); } catch {}
+  refreshPasteBtn();
+  toast(`${p.nodes.length} etapa${p.nodes.length === 1 ? ' copiada' : 's copiadas'} — abra o funil de destino e aperte ⌘V (ou “Colar”)`);
+}
+function pasteHere() {
+  const f = F(), p = getClip(); if (!f || !p || !p.nodes || !p.nodes.length || viewing()) return;
+  const r = stage.getBoundingClientRect(), c = toWorld(r.left + r.width / 2, r.top + r.height / 2), b = clipBounds(p);
+  const keys = pasteInto(f, p, { x: c.x - b.w / 2, y: c.y - b.h / 2 });
+  renderCanvas(); setMulti(keys); save(); if (Object.keys(p.icons || {}).length) lsSet();
+  toast(`${p.nodes.length} etapa${p.nodes.length === 1 ? ' colada' : 's coladas'}`);
+}
+function newFunnelFromSel() {
+  const p = selectionPayload(); if (!p) return toast('Selecione uma ou mais etapas primeiro.');
+  const src = F(), id = uid('f');
+  const nf = normalize({ name: (src.name || 'Funil') + ' (cópia)', nodes: [], edges: [], groups: [], updatedAt: Date.now() }, id);
+  pasteInto(nf, p, { x: 80, y: 80 });
+  S.funnels[id] = nf; pendingCreate.add(id);
+  openFunnel(id); save(id);
+  toast(`Novo funil criado com ${p.nodes.length} etapa${p.nodes.length === 1 ? '' : 's'} — renomeie no topo`);
+}
+$('#btnPaste').onclick = pasteHere;
+
+/* ---------- pointer interactions ---------- */
+let drag = null, spaceDown = false, marqueeEl = null;
+function collectMove(extraNodeId) {
+  const f = F(), keys = new Set(selKeys());
+  if (extraNodeId) keys.add('n:' + extraNodeId);
+  const gIds = new Set([...keys].filter(k => k[0] === 'g').map(k => k.slice(2)));
+  const nIds = new Set([...keys].filter(k => k[0] === 'n').map(k => k.slice(2)));
+  f.nodes.forEach(n => { if (gIds.has(n.groupId)) nIds.add(n.id); });
+  return {
+    nodes: f.nodes.filter(n => nIds.has(n.id)).map(n => ({ n, ox: n.x, oy: n.y, withGroup: gIds.has(n.groupId) })),
+    groups: f.groups.filter(g => gIds.has(g.id)).map(g => ({ g, ox: g.x, oy: g.y })),
+  };
+}
+function startPan(base) { drag = { ...base, kind: 'pan', vx: S.view.x, vy: S.view.y }; stage.classList.add('panning'); }
+stage.tabIndex = -1;
+stage.style.outline = 'none';
+stage.addEventListener('pointerdown', e => {
+  if (document.activeElement !== stage && !e.target.closest('input,textarea,select')) { try { window.focus(); stage.focus({ preventScroll: true }); } catch {} }
+  if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+  if (e.target.closest('.zoom,.empty')) return;
+  const f = F(); if (!f) return;
+  const base = { sx: e.clientX, sy: e.clientY, moved: false, pid: e.pointerId };
+  if (e.button === 1 || spaceDown || S.tool === 'hand') { startPan(base); e.preventDefault(); return; }
+  const foldBtn = e.target.closest('.n-fold,.n-tog');
+  if (foldBtn) { e.preventDefault(); e.stopPropagation(); return toggleNode(foldBtn.dataset.fold); }
+  const minBtn = e.target.closest('.n-min');
+  if (minBtn) { const id = minBtn.closest('.node').dataset.id; e.preventDefault(); e.stopPropagation(); return editNode(id); }
+  const port = e.target.closest('.port'), nodeEl = e.target.closest('.node'), rs = e.target.closest('.g-resize'),
+        grpEl = e.target.closest('.group'), edgeEl = e.target.closest('.ehit,.elabel');
+  if (viewing()) {
+    let keep = false, tap = null;
+    if (edgeEl) { select({ type: 'edge', id: edgeEl.dataset.id }); keep = true; }
+    else if (nodeEl) { keep = true; tap = nodeEl.dataset.id; }
+    else if (grpEl) { select({ type: 'group', id: grpEl.dataset.id }); keep = true; }
+    startPan(base); drag.keep = keep; drag.tap = tap; e.preventDefault(); return;
+  }
+  if (port && nodeEl) {
+    const n = f.nodes.find(x => x.id === nodeEl.dataset.id);
+    const w = NWf(n), h = NH(n);
+    const from = port.classList.contains('r') ? { x: n.x + w, y: n.y + h / 2, d: 'r' } : { x: n.x + w / 2, y: n.y + h, d: 'b' };
+    drag = { ...base, kind: 'connect', n, from };
+    stage.classList.add('connecting'); renderEdges();
+  } else if (nodeEl || (grpEl && !rs)) {
+    const type = nodeEl ? 'node' : 'group', id = (nodeEl || grpEl).dataset.id;
+    if (e.shiftKey || e.metaKey || e.ctrlKey) {
+      const keys = new Set(selKeys()), k = key(type, id);
+      keys.has(k) ? keys.delete(k) : keys.add(k);
+      setMulti(keys); e.preventDefault(); return;
+    }
+    let set;
+    if (isSel(type, id)) set = collectMove();
+    else if (type === 'node') { const n = f.nodes.find(x => x.id === id); set = { nodes: [{ n, ox: n.x, oy: n.y }], groups: [] }; }
+    else { select({ type, id }); set = collectMove(); }
+    drag = { ...base, kind: 'move', set, tap: nodeEl ? id : null, single: nodeEl && set.nodes.length === 1 && !set.groups.length ? set.nodes[0].n : null };
+  } else if (rs && grpEl) {
+    const g = f.groups.find(x => x.id === grpEl.dataset.id);
+    drag = { ...base, kind: 'resize', g, el: grpEl, ow: g.w, oh: g.h };
+  } else if (edgeEl) {
+    select({ type: 'edge', id: edgeEl.dataset.id }); return;
+  } else if (e.pointerType === 'touch') {
+    startPan(base);
+  } else {
+    const r = stage.getBoundingClientRect();
+    drag = { ...base, kind: 'marquee', r, add: e.shiftKey || e.metaKey ? new Set(selKeys()) : new Set(), w0: toWorld(e.clientX, e.clientY) };
+  }
+  e.preventDefault();
+});
+let hotGroup = null, hotNode = null;
+function setHot(el, cls, cur) { if (cur && cur !== el) cur.classList.remove(cls); if (el) el.classList.add(cls); return el; }
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+  drag.moved = true;
+  const k = S.view.k, f = F();
+  if (drag.kind === 'pan') { S.view.x = drag.vx + dx; S.view.y = drag.vy + dy; applyView(); }
+  else if (drag.kind === 'move') {
+    const mx = snap(dx / k), my = snap(dy / k);
+    drag.set.groups.forEach(c => { c.g.x = c.ox + mx; c.g.y = c.oy + my; const el = $(`.group[data-id="${c.g.id}"]`); if (el) { el.style.left = c.g.x + 'px'; el.style.top = c.g.y + 'px'; } });
+    drag.set.nodes.forEach(c => { c.n.x = c.ox + mx; c.n.y = c.oy + my; const el = $(`.node[data-id="${c.n.id}"]`); if (el) { el.style.left = c.n.x + 'px'; el.style.top = c.n.y + 'px'; el.classList.add('dragging'); } });
+    renderEdges();
+    if (drag.single) {
+      const n = drag.single, g = groupAt(n.x + NWf(n) / 2, n.y + NH(n) / 2);
+      const gel = g ? $(`.group[data-id="${g.id}"]`) : null;
+      if (!gel && hotGroup) { hotGroup.classList.remove('hot'); hotGroup = null; } else hotGroup = setHot(gel, 'hot', hotGroup);
+    }
+  } else if (drag.kind === 'resize') {
+    drag.g.w = Math.max(200, snap(drag.ow + dx / k)); drag.g.h = Math.max(120, snap(drag.oh + dy / k));
+    drag.el.style.width = drag.g.w + 'px'; drag.el.style.height = drag.g.h + 'px';
+  } else if (drag.kind === 'marquee') {
+    if (!marqueeEl) { marqueeEl = document.createElement('div'); marqueeEl.className = 'marquee'; stage.appendChild(marqueeEl); }
+    const r = drag.r, x0 = Math.min(drag.sx, e.clientX) - r.left, y0 = Math.min(drag.sy, e.clientY) - r.top;
+    Object.assign(marqueeEl.style, { left: x0 + 'px', top: y0 + 'px', width: Math.abs(dx) + 'px', height: Math.abs(dy) + 'px' });
+    const w1 = toWorld(e.clientX, e.clientY), A = { x: Math.min(drag.w0.x, w1.x), y: Math.min(drag.w0.y, w1.y), X: Math.max(drag.w0.x, w1.x), Y: Math.max(drag.w0.y, w1.y) };
+    const keys = new Set(drag.add);
+    visNodes(f).forEach(n => { if (n.x < A.X && n.x + NWf(n) > A.x && n.y < A.Y && n.y + NH(n) > A.y) keys.add('n:' + n.id); });
+    f.groups.forEach(g => { if (g.x >= A.x && g.y >= A.y && g.x + g.w <= A.X && g.y + g.h <= A.Y) keys.add('g:' + g.id); });
+    drag.keys = keys; S.sel = null; S.multi = keys; markSel();
+  } else if (drag.kind === 'connect') {
+    const p = toWorld(e.clientX, e.clientY);
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node');
+    hotNode = t && t.dataset.id !== drag.n.id ? setHot(t, 'target', hotNode) : (hotNode && hotNode.classList.remove('target'), null);
+    let q = { x: p.x, y: p.y, d: drag.from.d === 'r' ? 'l' : 't' };
+    if (hotNode) { const tn = f.nodes.find(n => n.id === hotNode.dataset.id); q = anchors(drag.n, tn)[1]; }
+    const tp = $('#temp'); if (tp) tp.setAttribute('d', curve(drag.from, q).d);
+  }
+});
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.pid)) return;
+  const d = drag, f = F(); drag = null;
+  stage.classList.remove('panning', 'connecting');
+  if (hotGroup) { hotGroup.classList.remove('hot'); hotGroup = null; }
+  if (hotNode) { hotNode.classList.remove('target'); hotNode = null; }
+  if (marqueeEl) { marqueeEl.remove(); marqueeEl = null; }
+  if (!f) return;
+  const openTap = id => tapNode(id);
+  if (d.kind === 'pan') {
+    if (!d.moved && d.tap) return openTap(d.tap);
+    if (!d.moved && !d.keep && S.sel) select(null);
+    return;
+  }
+  if (d.kind === 'marquee') { if (!d.moved) { if (S.sel || S.multi.size) select(null); } else setMulti(d.keys || []); return; }
+  if (d.kind === 'connect') {
+    const t = e && document.elementFromPoint(e.clientX, e.clientY)?.closest('.node');
+    if (t && t.dataset.id !== d.n.id && !f.edges.some(x => x.from === d.n.id && x.to === t.dataset.id)) {
+      f.edges.push({ id: uid('e'), from: d.n.id, to: t.dataset.id, label: '' });
+      save(); renderCanvas(); if (S.sel?.type === 'node') renderInsp();
+    } else if (!t && d.moved && e) {
+      const p = toWorld(e.clientX, e.clientY);
+      d.n.fold = false;
+      addNode({ x: p.x + NW / 2, y: p.y + 50 }, { after: d.n });
+      return;
+    } else renderEdges();
+    return;
+  }
+  if (d.kind === 'move') {
+    if (!d.moved) { if (d.tap) openTap(d.tap); return; }
+    document.querySelectorAll('.node.dragging').forEach(el => el.classList.remove('dragging'));
+    d.set.nodes.forEach(c => {
+      if (c.withGroup) return;
+      const n = c.n, g = groupAt(n.x + NWf(n) / 2, n.y + NH(n) / 2);
+      n.groupId = g ? g.id : null; if (g) fitGroupTo(g, n);
+    });
+    if (d.set.groups.length) f.nodes.forEach(n => { if (!d.set.nodes.some(c => c.n === n)) { const g = groupAt(n.x + NWf(n) / 2, n.y + NH(n) / 2); n.groupId = g ? g.id : null; } });
+    renderGroups(); renderEdges(); markSel(); renderInsp(); save(); return;
+  }
+  if (d.kind === 'resize') {
+    if (!d.moved) return;
+    f.nodes.forEach(n => { const g = groupAt(n.x + NWf(n) / 2, n.y + NH(n) / 2); n.groupId = g ? g.id : null; });
+    renderGroups(); if (S.sel) renderInsp(); save();
+  }
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+stage.addEventListener('dblclick', e => {
+  if (e.target.closest('.node,.zoom,.empty,.elabel') || spaceDown || S.tool === 'hand') return;
+  if (!F() || viewing()) return;
+  const p = toWorld(e.clientX, e.clientY);
+  S.sel = null; addNode(p, { plain: true });
+});
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.01));
+  else { S.view.x -= e.deltaX; S.view.y -= e.deltaY; applyView(); }
+}, { passive: false });
+$('#zIn').onclick = () => { const r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.2); };
+$('#zOut').onclick = () => { const r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.2); };
+$('#zFit').onclick = fitView;
+
+/* ---------- inspector events ---------- */
+const insp = $('#insp');
+insp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'lnUrl' || e.target.id === 'lnTitle')) { e.preventDefault(); const it = findSel(); if (it) addLink(it); } });
+function addLink(it) {
+  let url = ($('#lnUrl')?.value || '').trim(); const title = ($('#lnTitle')?.value || '').trim();
+  if (!url) { $('#lnUrl')?.focus(); return; }
+  if (!/^[a-z][\w+.-]*:/i.test(url)) url = 'https://' + url;
+  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) throw 0; url = u.href; } catch { toast('Esse link não parece válido. Use um endereço como https://site.com'); return; }
+  (it.links = it.links || []).push({ id: uid('l'), url, title });
+  renderNodes(); renderEdges(); renderInsp(); save();
+  const nx = $('#lnUrl'); if (nx) nx.focus();
+}
+function attRefCount(id) { let c = 0; Object.values(S.funnels).forEach(fn => fn.nodes.forEach(n => (n.attachments || []).forEach(a => { if (a.id === id) c++; }))); return c; }
+function removeAttachment(it, id) {
+  it.attachments = (it.attachments || []).filter(a => a.id !== id);
+  if (!attRefCount(id)) AttStore.del(id).catch(() => {});
+  renderNodes(); renderEdges(); renderInsp(); save();
+}
+$('#attFile').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const it = findSel(); if (!it || S.sel?.type !== 'node' || !files.length) return;
+  const nodeId = it.id; let ok = 0;
+  toast(files.length > 1 ? `Enviando ${files.length} arquivos…` : 'Enviando arquivo…');
+  for (const file of files) {
+    if (!(file.type === 'application/pdf' || /^image\//.test(file.type))) { toast(`“${file.name}” não é PDF nem imagem.`); continue; }
+    if (file.size > ATT_MAX) { toast(`“${file.name}” passa de ${fmtSize(ATT_MAX)}.`); continue; }
+    try {
+      const id = await AttStore.put(file);
+      const n = F() && F().nodes.find(x => x.id === nodeId); if (!n) break;
+      (n.attachments = n.attachments || []).push({ id, name: file.name, type: file.type, size: file.size });
+      ok++;
+    } catch (err) { toast(`Não consegui anexar “${file.name}”. Tente de novo.`); }
+  }
+  if (ok) { renderNodes(); renderEdges(); renderInsp(); save(); toast(ok > 1 ? `${ok} anexos adicionados` : 'Anexo adicionado'); }
+});
+function openLightbox(a) {
+  if (!a) return;
+  AttStore.url(a.id).then(u => {
+    if (!u) return toast('Este arquivo não está disponível aqui.');
+    $('#lbImg').src = u; $('#lbImg').alt = a.name; $('#lbName').textContent = a.name; $('#lbOpen').href = u;
+    $('#lightbox').hidden = false; $('#lbClose').focus();
+  });
+}
+$('#lbClose').onclick = () => { $('#lightbox').hidden = true; };
+$('#lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') $('#lightbox').hidden = true; });
+$('#lightbox').addEventListener('keydown', e => { if (e.key === 'Escape') $('#lightbox').hidden = true; });
+insp.addEventListener('input', e => {
+  const f = F(), it = findSel(); if (!it) return;
+  const v = e.target.value, id = e.target.id;
+  const map = { iTitle: 'title', iSub: 'sub', iMetric: 'metric', iMLabel: 'metricLabel', eLabel: 'label', gTitle: 'title' };
+  if (!map[id]) return;
+  it[map[id]] = v;
+  if (id === 'iTitle' || id === 'gTitle') { const hd = $('#iHead'); if (hd) hd.textContent = v || 'Sem nome'; }
+  if (S.sel.type === 'group') renderGroups(); else { renderNodes(); renderEdges(); }
+  save();
+});
+insp.addEventListener('change', e => {
+  const f = F(), it = findSel(); if (!it) return;
+  if (e.target.id === 'iGroup') {
+    it.groupId = e.target.value || null;
+    const g = f.groups.find(x => x.id === it.groupId);
+    if (g) { it.x = g.x + 32; it.y = g.y + 56 + f.nodes.filter(n => n.groupId === g.id && n.id !== it.id).length * 160; renderNodes(); fitGroupTo(g, it); }
+    else if (it.groupId === null) { const og = groupAt(it.x + NW / 2, it.y + 40); if (og) { it.x = og.x + og.w + 40; } }
+    renderCanvas(); renderInsp(); save();
+  }
+  if (e.target.id === 'iLink' && e.target.value) {
+    f.edges.push({ id: uid('e'), from: it.id, to: e.target.value, label: '' });
+    renderEdges(); renderInsp(); save();
+  }
+});
+insp.addEventListener('click', e => {
+  const f = F(), it = findSel(); const b = e.target.closest('button,[data-delicon]'); if (!b || (!it && S.multi.size < 2)) return;
+  if (b.id === 'iClose') return select(null);
+  if (b.id === 'iTrash' && !viewing()) return deleteSel();
+  if (b.id === 'iCopy') return copySel();
+  if (b.id === 'iFold' && it) return toggleNode(it.id);
+  if (b.dataset.view) return openLightbox((it.attachments || []).find(a => a.id === b.dataset.view));
+  if (viewing()) return;
+  if (b.dataset.color !== undefined && it) { it.color = b.dataset.color || null; if (!it.color) delete it.color; renderNodes(); renderEdges(); renderInsp(); save(); return; }
+  if (b.id === 'iAttach') return $('#attFile').click();
+  if (b.dataset.delatt) { removeAttachment(it, b.dataset.delatt); return; }
+  if (b.dataset.dellink) { it.links = (it.links || []).filter(l => l.id !== b.dataset.dellink); renderNodes(); renderEdges(); renderInsp(); save(); return; }
+  if (b.id === 'lnAdd') return addLink(it);
+  if (S.multi.size > 1) {
+    const ns = [...S.multi].filter(k => k[0] === 'n').map(k => k.slice(2));
+    if (b.id === 'mMin') return setMin(ns, true);
+    if (b.id === 'mMax') return setMin(ns, false);
+    if (b.id === 'mCopy') return copySel();
+    if (b.id === 'mNewF') return newFunnelFromSel();
+    if (b.id === 'mDel') return deleteSel();
+    if (b.id === 'mGroup') {
+      const nodes = f.nodes.filter(n => ns.includes(n.id));
+      const x0 = Math.min(...nodes.map(n => n.x)) - 32, y0 = Math.min(...nodes.map(n => n.y)) - 56;
+      const x1 = Math.max(...nodes.map(n => n.x + NWf(n))) + 32, y1 = Math.max(...nodes.map(n => n.y + NH(n) + (n.min ? 40 : 0))) + 32;
+      const g = { id: uid('g'), title: 'Novo grupo', x: snap(x0), y: snap(y0), w: snap(x1 - x0), h: snap(y1 - y0) };
+      f.groups.push(g); nodes.forEach(n => n.groupId = g.id);
+      S.multi = new Set(); S.sel = { type: 'group', id: g.id }; renderCanvas(); renderInsp(); save();
+      const t = $('#gTitle'); if (t) { t.focus(); t.select(); }
+      return;
+    }
+    return;
+  }
+  if (b.id === 'iMin') return setMin([it.id], true);
+  if (b.dataset.delicon) {
+    e.stopPropagation();
+    const id = b.dataset.delicon;
+    delete S.icons[id];
+    Object.values(S.funnels).forEach(fn => fn.nodes.forEach(n => { if (n.icon === 'c:' + id) n.icon = 'b:site'; }));
+    if (db) db.collection('icons').doc(id).delete().catch(writeErr); else lsSet();
+    renderNodes(); renderEdges(); refreshIconPicker(); save(); return;
+  }
+  if (b.dataset.icon) { it.icon = b.dataset.icon; renderNodes(); renderEdges(); refreshIconPicker(); save(); return; }
+  if (b.id === 'upIcon') return $('#iconFile').click();
+  if (b.dataset.unlink) { f.edges = f.edges.filter(x => x.id !== b.dataset.unlink); renderEdges(); renderInsp(); save(); return; }
+  if (b.id === 'iDel' || b.id === 'eDel' || b.id === 'gDel') return deleteSel();
+  if (b.id === 'iNext') return addNode(null, { after: it });
+  if (b.id === 'iDup') {
+    const p = freeSpot(it.x + 24, it.y + 24);
+    const n = { ...it, id: uid('n'), x: p.x, y: p.y, title: it.title + ' (cópia)' };
+    f.nodes.push(n); S.sel = { type: 'node', id: n.id }; renderCanvas(); renderInsp(); save(); return;
+  }
+  if (b.id === 'eFlip') { [it.from, it.to] = [it.to, it.from]; renderEdges(); renderInsp(); save(); return; }
+  if (b.id === 'gAdd') return addNode();
+});
+
+/* custom icon upload: downscale raster to 128px PNG; keep small SVGs as-is */
+$('#iconFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const name = file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Ícone';
+  const read = () => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+  try {
+    let data = await read();
+    if (!(file.type === 'image/svg+xml' && data.length < 60000)) {
+      const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = data; });
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const s = Math.min(128 / img.width, 128 / img.height);
+      c.getContext('2d').drawImage(img, (128 - img.width * s) / 2, (128 - img.height * s) / 2, img.width * s, img.height * s);
+      data = c.toDataURL('image/png');
+    }
+    const id = uid('i');
+    S.icons[id] = { name, data };
+    const it = findSel(); if (it && S.sel.type === 'node') { it.icon = 'c:' + id; save(); }
+    if (db) db.collection('icons').doc(id).set({ name, data, createdAt: Date.now() }).catch(writeErr); else lsSet();
+    renderNodes(); renderEdges(); refreshIconPicker();
+  } catch { setStatus('Não consegui ler essa imagem. Use PNG, JPG ou SVG.'); }
+});
+
+/* ---------- chrome events ---------- */
+$('#fname').addEventListener('input', e => { const f = F(); if (!f) return; f.name = e.target.value; save(); });
+$('#addNode').onclick = () => addNode();
+$('#addGroup').onclick = addGroup;
+$('#btnSide').onclick = () => {
+  const app = $('#app');
+  if (innerWidth <= 760) app.classList.toggle('side-on'); else { app.classList.toggle('side-off'); }
+};
+$('#scrim').onclick = () => $('#app').classList.remove('side-on');
+$('#newFunnel').onclick = () => { $('#newBox').hidden = !$('#newBox').hidden; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if (b) createFunnel(b.dataset.new); });
+$('#flist').addEventListener('click', e => {
+  const row = e.target.closest('.fitem'); if (!row) return;
+  const id = row.dataset.id;
+  const del = e.target.closest('.fdel');
+  if (del) {
+    if (!del.classList.contains('confirm')) {
+      del.classList.add('confirm'); del.textContent = 'Excluir?';
+      setTimeout(() => renderSide(), 3000); return;
+    }
+    delete S.funnels[id]; clearTimeout(timers[id]); delete timers[id];
+    if (db) db.collection('funnels').doc(id).delete().catch(writeErr); else lsSet();
+    if (S.currentId === id) { S.currentId = null; pickDefault(); }
+    render(true); return;
+  }
+  openFunnel(id);
+  if (innerWidth <= 760) $('#app').classList.remove('side-on');
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select')) { if (e.key === 'Escape') e.target.blur(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && (S.sel || S.multi.size) && !viewing()) { e.preventDefault(); deleteSel(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && undoSnap && !viewing()) { e.preventDefault(); undoDelete(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c' && selKeys().length && !window.getSelection().toString()) { e.preventDefault(); copySel(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v' && !viewing() && getClip()) { e.preventDefault(); pasteHere(); }
+  if (e.key === 'Escape') select(null);
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && F() && !viewing()) { e.preventDefault(); setMulti(visNodes(F()).map(n => 'n:' + n.id)); }
+  if (e.key === ' ' && !e.repeat) { e.preventDefault(); spaceDown = true; stage.classList.add('space'); }
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; stage.classList.remove('space'); } });
+window.addEventListener('blur', () => { spaceDown = false; stage.classList.remove('space'); });
+$('#tHand').onclick = () => { S.tool = S.tool === 'hand' ? 'select' : 'hand'; $('#tHand').setAttribute('aria-pressed', S.tool === 'hand'); stage.classList.toggle('hand', S.tool === 'hand'); };
+$('#zCollapse').onclick = () => { const f = F(); if (!f) return; const { out } = graph(f); f.nodes.forEach(n => n.fold = !!(out[n.id] || []).length); S.sel = null; S.multi = new Set(); renderCanvas(); renderInsp(); save(); requestAnimationFrame(fitView); };
+$('#zExpand').onclick = () => { const f = F(); if (!f) return; f.nodes.forEach(n => n.fold = false); renderCanvas(); renderInsp(); save(); requestAnimationFrame(fitView); };
+window.addEventListener('resize', applyView);
+
+/* ---------- share ---------- */
+function closeShare() { $('#shareModal').hidden = true; $('#btnShare').focus(); }
+$('#btnShare').onclick = async () => {
+  const f = F(); if (!f) return;
+  $('#shName').textContent = f.name;
+  $('#shLink').value = 'Gerando link…';
+  $('#shareModal').querySelectorAll('#shPreview').forEach(el => el.hidden = !S.canEdit);
+  $('#shareModal').hidden = false; $('#shCopy').focus();
+  try {
+    const link = SHARED ? location.href : BASE_URL + '#v=' + await encodeFunnel(f);
+    $('#shLink').value = link;
+    $('#shLong').hidden = link.length < 12000;
+  } catch { $('#shLink').value = ''; toast('Não consegui gerar o link. Tente de novo.'); }
+};
+$('#shCopy').onclick = async () => {
+  const i = $('#shLink');
+  try { await navigator.clipboard.writeText(i.value); toast('Link copiado'); }
+  catch { i.focus(); i.select(); toast('Link selecionado — use ⌘C / Ctrl+C para copiar'); }
+};
+$('#shClose').onclick = closeShare;
+$('#shareModal').addEventListener('click', e => { if (e.target.id === 'shareModal') closeShare(); });
+$('#shareModal').addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
+$('#shPreview').onclick = () => { S.forceView = true; S.sel = null; applyMode(); render(); closeShare(); toast('Você está vendo como convidado. Clique em Editar para voltar.'); };
+$('#btnCopy').onclick = () => {
+  const f = S.funnels.shared, icons = S.icons;
+  loadLocal();
+  Object.assign(S.icons, icons);
+  const id = uid('f');
+  S.funnels[id] = normalize({ ...plain(f), name: f.name, updatedAt: Date.now() }, id);
+  SHARED = false; S.canEdit = true; S.currentId = id; S.sel = null; lsSet(); lastSet(id);
+  history.replaceState(null, '', BASE_URL);
+  $('#btnCopy').hidden = true; applyMode(); render(true);
+  toast('Cópia salva nos seus funis');
+};
+$('#btnMode').onclick = () => { S.forceView = !S.forceView; S.sel = null; applyMode(); render(); };
+
+/* ---------- PDF export ---------- */
+function loadJsPDF() {
+  if (window.jspdf) return Promise.resolve();
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+}
+function rasterIcon(icon) {
+  return new Promise(res => {
+    const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
+    const rr = () => { x.beginPath(); if (x.roundRect) x.roundRect(1.5, 1.5, 93, 93, 24); else x.rect(1.5, 1.5, 93, 93); };
+    const custom = icon && icon.startsWith('c:') && S.icons[icon.slice(2)];
+    let src;
+    if (custom) { x.fillStyle = '#ffffff'; rr(); x.fill(); x.strokeStyle = '#e1e1e4'; x.lineWidth = 3; x.stroke(); src = custom.data; }
+    else {
+      x.fillStyle = '#1d1d1f'; rr(); x.fill();
+      const k = icon && icon.startsWith('b:') ? icon.slice(2) : 'site';
+      src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${(ICONS[k] || ICONS.site)[1]}</svg>`);
+    }
+    const img = new Image();
+    img.onload = () => {
+      if (custom) { const w = img.naturalWidth || 76, h = img.naturalHeight || 76, sc = Math.min(76 / w, 76 / h); x.drawImage(img, (96 - w * sc) / 2, (96 - h * sc) / 2, w * sc, h * sc); }
+      else x.drawImage(img, 24, 24, 48, 48);
+      res(c.toDataURL('image/png'));
+    };
+    img.onerror = () => res(c.toDataURL('image/png'));
+    img.src = src;
+  });
+}
+async function exportPdf() {
+  const f = F(); if (!f) return;
+  const btn = $('#btnPdf'); btn.disabled = true;
+  try {
+    toast('Gerando PDF…');
+    await loadJsPDF();
+    renderNodes(); renderEdges();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    const PW = 842, PH = 595, M = 40;
+    const ink = () => doc.setTextColor(29, 29, 31), gray = () => doc.setTextColor(110, 110, 115);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(22); ink(); doc.text(f.name || 'Funil', M, M + 14);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); gray();
+    doc.text(`${f.nodes.length} etapa${f.nodes.length === 1 ? '' : 's'}  ·  ${f.edges.length} ligaç${f.edges.length === 1 ? 'ão' : 'ões'}  ·  exportado em ${new Date().toLocaleDateString('pt-BR')}`, M, M + 32);
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    visNodes(f).forEach(n => { minX = Math.min(minX, n.x - (n.min ? 48 : 0)); minY = Math.min(minY, n.y); maxX = Math.max(maxX, n.x + NWf(n) + (n.min ? 48 : 0)); maxY = Math.max(maxY, n.y + NH(n) + (n.min ? 40 : 0)); });
+    f.groups.forEach(g => { minX = Math.min(minX, g.x); minY = Math.min(minY, g.y); maxX = Math.max(maxX, g.x + g.w); maxY = Math.max(maxY, g.y + g.h); });
+    if (!isFinite(minX)) { minX = minY = 0; maxX = maxY = 100; }
+    const top = M + 56, areaW = PW - 2 * M, areaH = PH - top - M;
+    const bw = maxX - minX, bh = maxY - minY, s = Math.min(areaW / bw, areaH / bh, 1);
+    const ox = M + (areaW - bw * s) / 2, oy = top + (areaH - bh * s) / 2;
+    const X = v => ox + (v - minX) * s, Y = v => oy + (v - minY) * s, P = v => ({ x: X(v.x), y: Y(v.y) });
+
+    f.groups.forEach(g => {
+      doc.setFillColor(246, 246, 248); doc.setDrawColor(226, 226, 230); doc.setLineWidth(0.6);
+      doc.roundedRect(X(g.x), Y(g.y), g.w * s, g.h * s, 22 * s, 22 * s, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(Math.max(5, 12 * s)); gray();
+      doc.text((g.title || '').toUpperCase(), X(g.x + 20), Y(g.y + 16), { baseline: 'top', charSpace: 0.9 * s });
+    });
+    const labels = [];
+    f.edges.forEach(e => {
+      const a = f.nodes.find(n => n.id === e.from), b = f.nodes.find(n => n.id === e.to); if (!a || !b || (S.vis && (!S.vis.has(a.id) || !S.vis.has(b.id)))) return;
+      const [p, q] = anchors(a, b), c = curve(p, q);
+      const p0 = P(p), C1 = P(c.c1), C2 = P(c.c2), Q = P(q);
+      doc.setDrawColor(134, 134, 139); doc.setLineWidth(Math.max(0.5, 1.6 * s));
+      doc.lines([[C1.x - p0.x, C1.y - p0.y, C2.x - p0.x, C2.y - p0.y, Q.x - p0.x, Q.y - p0.y]], p0.x, p0.y, [1, 1], 'S');
+      let dx = Q.x - C2.x, dy = Q.y - C2.y, L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const al = Math.max(4, 9 * s), aw = al * 0.5, bx = Q.x - dx * al, by = Q.y - dy * al;
+      doc.setFillColor(134, 134, 139); doc.triangle(Q.x, Q.y, bx - dy * aw, by + dx * aw, bx + dy * aw, by - dx * aw, 'F');
+      const t = conv(f, e); if (t) labels.push({ t, ...P(c.mid) });
+    });
+    const { out: gOut } = graph(f);
+    for (const n of visNodes(f)) {
+      if (n.min) {
+        const cx = X(n.x + MIN / 2), cy = Y(n.y + MIN / 2), custom = n.icon && n.icon.startsWith('c:') && S.icons[n.icon.slice(2)];
+        if (custom) { doc.setFillColor(255, 255, 255); doc.setDrawColor(222, 222, 226); doc.setLineWidth(0.6); doc.circle(cx, cy, 32 * s, 'FD'); }
+        else { doc.setFillColor(29, 29, 31); doc.circle(cx, cy, 32 * s, 'F'); }
+        doc.addImage(await rasterIcon(n.icon), 'PNG', cx - 20 * s, cy - 20 * s, 40 * s, 40 * s);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(Math.max(5, 12 * s)); ink();
+        doc.text(doc.splitTextToSize(n.title || 'Sem nome', 160 * s), cx, Y(n.y + 72), { align: 'center', baseline: 'top', lineHeightFactor: 1.25 });
+        const hid = hiddenUnder(n.id, S.vis, gOut);
+        if (hid) {
+          const t = '+' + hid; doc.setFontSize(Math.max(5, 11 * s)); const bw2 = doc.getTextWidth(t) + 12 * s, bh2 = 20 * s, bx2 = X(n.x + MIN - 14), by2 = Y(n.y - 4);
+          doc.setFillColor(255, 255, 255); doc.setDrawColor(200, 200, 205); doc.roundedRect(bx2, by2, bw2, bh2, bh2 / 2, bh2 / 2, 'FD');
+          doc.text(t, bx2 + bw2 / 2, by2 + bh2 / 2, { align: 'center', baseline: 'middle' });
+        }
+        continue;
+      }
+      const el = $(`.node[data-id="${n.id}"]`); const h = H[n.id] || 110;
+      const tint = n.color && PASTEL[n.color];
+      if (tint) { const hx = tint[1]; doc.setFillColor(parseInt(hx.slice(1, 3), 16), parseInt(hx.slice(3, 5), 16), parseInt(hx.slice(5, 7), 16)); } else doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(222, 222, 226); doc.setLineWidth(0.6);
+      doc.roundedRect(X(n.x), Y(n.y), NW * s, h * s, 18 * s, 18 * s, 'FD');
+      if (!el) continue;
+      const tile = el.querySelector('.tile');
+      if (tile) doc.addImage(await rasterIcon(n.icon), 'PNG', X(n.x + tile.offsetLeft), Y(n.y + tile.offsetTop), 38 * s, 38 * s);
+      const tEl = el.querySelector('.n-title');
+      if (tEl) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(14 * s); ink();
+        doc.text(doc.splitTextToSize(n.title || 'Sem nome', (tEl.offsetWidth + 4) * s), X(n.x + tEl.offsetLeft), Y(n.y + tEl.offsetTop + 1), { baseline: 'top', lineHeightFactor: 1.25 });
+      }
+      const sEl = el.querySelector('.n-sub');
+      if (sEl) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(12 * s); gray();
+        doc.text(doc.splitTextToSize(n.sub, (sEl.offsetWidth + 4) * s), X(n.x + sEl.offsetLeft), Y(n.y + sEl.offsetTop + 1), { baseline: 'top', lineHeightFactor: 1.35 });
+      }
+      const mEl = el.querySelector('.n-metric');
+      if (mEl) {
+        doc.setDrawColor(232, 232, 236); doc.setLineWidth(0.5);
+        doc.line(X(n.x), Y(n.y + mEl.offsetTop), X(n.x + NW), Y(n.y + mEl.offsetTop));
+        const bEl = mEl.querySelector('b'), base = Y(n.y + bEl.offsetTop + bEl.offsetHeight * 0.8);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(20 * s); ink();
+        doc.text(n.metric || '', X(n.x + 14), base);
+        const w = n.metric ? doc.getTextWidth(n.metric) + 6 * s : 0;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(12 * s); doc.setTextColor(134, 134, 139);
+        doc.text(n.metricLabel || '', X(n.x + 14) + w, base);
+      }
+    }
+    labels.forEach(l => {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(Math.max(5, 11 * s));
+      const w = doc.getTextWidth(l.t) + 16 * s, h = Math.max(8, 20 * s);
+      doc.setFillColor(255, 255, 255); doc.setDrawColor(200, 200, 205); doc.setLineWidth(0.5);
+      doc.roundedRect(l.x - w / 2, l.y - h / 2, w, h, h / 2, h / 2, 'FD');
+      gray(); doc.text(l.t, l.x, l.y, { align: 'center', baseline: 'middle' });
+    });
+
+    // page 2+: step summary
+    doc.addPage('a4', 'landscape');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(18); ink(); doc.text('Resumo das etapas', M, M + 12);
+    const cols = [{ t: 'Etapa', x: M, w: 230 }, { t: 'Grupo', x: M + 240, w: 110 }, { t: 'Resultado', x: M + 360, w: 130 }, { t: 'Segue para', x: M + 500, w: PW - M - (M + 500) }];
+    let y = M + 44;
+    const head = () => { doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(134, 134, 139); cols.forEach(c => doc.text(c.t.toUpperCase(), c.x, y, { charSpace: 0.6 })); y += 8; doc.setDrawColor(29, 29, 31); doc.setLineWidth(0.8); doc.line(M, y, PW - M, y); y += 14; };
+    head();
+    const order = [...f.nodes].sort((a, b) => a.x - b.x || a.y - b.y);
+    order.forEach(n => {
+      const g = f.groups.find(x => x.id === n.groupId);
+      const nexts = f.edges.filter(e => e.from === n.id).map(e => { const t = f.nodes.find(x => x.id === e.to); const c = conv(f, e); return t ? t.title + (c ? ` (${c})` : '') : ''; }).filter(Boolean).join(', ');
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold'); const c0 = doc.splitTextToSize(n.title || 'Sem nome', cols[0].w);
+      doc.setFont('helvetica', 'normal'); const c0b = n.sub ? doc.splitTextToSize(n.sub, cols[0].w) : [];
+      const c1 = doc.splitTextToSize(g ? g.title : '—', cols[1].w), c2 = doc.splitTextToSize(`${n.metric || '—'} ${n.metricLabel || ''}`.trim(), cols[2].w), c3 = doc.splitTextToSize(nexts || '—', cols[3].w);
+      const lines = Math.max(c0.length + c0b.length, c1.length, c2.length, c3.length), rh = lines * 13 + 10;
+      if (y + rh > PH - M - 10) { doc.addPage('a4', 'landscape'); y = M + 10; head(); }
+      doc.setFont('helvetica', 'bold'); ink(); doc.text(c0, cols[0].x, y, { baseline: 'top', lineHeightFactor: 1.3 });
+      doc.setFont('helvetica', 'normal'); gray(); if (c0b.length) doc.text(c0b, cols[0].x, y + c0.length * 13, { baseline: 'top', lineHeightFactor: 1.3 });
+      ink(); doc.text(c1, cols[1].x, y, { baseline: 'top', lineHeightFactor: 1.3 }); doc.text(c2, cols[2].x, y, { baseline: 'top', lineHeightFactor: 1.3 }); doc.text(c3, cols[3].x, y, { baseline: 'top', lineHeightFactor: 1.3 });
+      y += rh; doc.setDrawColor(226, 226, 230); doc.setLineWidth(0.5); doc.line(M, y - 5, PW - M, y - 5); y += 5;
+    });
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(134, 134, 139); doc.text('Estúdio de Funis', M, PH - 20); doc.text(`${i} / ${total}`, PW - M, PH - 20, { align: 'right' }); }
+
+    const name = (f.name || 'funil').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\- ]+/g, ' ').replace(/\s+/g, ' ').trim() || 'funil';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(doc.output('blob'));
+    a.download = name + '.pdf'; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('PDF baixado');
+  } catch (err) {
+    toast('Não consegui gerar o PDF. Tente de novo em instantes.');
+  } finally { btn.disabled = !F(); }
+}
+$('#btnPdf').onclick = exportPdf;
+
+/* ---------- backup ---------- */
+const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+$('#bkOut').onclick = async () => {
+  const files = {};
+  for (const fn of Object.values(S.funnels)) for (const n of fn.nodes) for (const a of (n.attachments || [])) {
+    if (files[a.id]) continue;
+    try { const b = await AttStore.get(a.id); if (b) files[a.id] = { name: a.name, type: a.type, data: await blobToDataURL(b) }; } catch {}
+  }
+  const blob = new Blob([JSON.stringify({ app: 'estudio-de-funis', version: 2, exportedAt: new Date().toISOString(), funnels: S.funnels, icons: S.icons, files }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `funis-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+$('#bkIn').onclick = () => $('#bkFile').click();
+$('#bkFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || typeof data.funnels !== 'object') throw 0;
+    let n = 0;
+    Object.entries(data.funnels).forEach(([id, d]) => { S.funnels[id] = normalize(d, id); n++; });
+    Object.assign(S.icons, data.icons || {});
+    for (const [id, fl] of Object.entries(data.files || {})) { try { const b = await (await fetch(fl.data)).blob(); await AttStore.put(b, id); } catch {} }
+    lsSet(); pickDefault(); render(true);
+    toast(`${n} funi${n === 1 ? 'l importado' : 's importados'}`);
+  } catch { toast('Esse arquivo não é um backup do Estúdio de Funis.'); }
+};
+
+/* ---------- light / dark / automatic ---------- */
+const TH_ICONS = {
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+};
+const TH_NAMES = { light: 'claro', dark: 'escuro', auto: 'automático (segue o computador)' };
+function applyTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+  $('#thIcon').innerHTML = TH_ICONS[t]; $('#btnTheme').title = 'Tema: ' + TH_NAMES[t] + ' — clique para trocar';
+}
+let theme = 'auto'; try { theme = localStorage.getItem('funis.theme') || 'auto'; } catch {}
+applyTheme(theme);
+$('#btnTheme').onclick = () => {
+  theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'auto' : 'light';
+  try { localStorage.setItem('funis.theme', theme); } catch {}
+  applyTheme(theme); toast('Tema ' + TH_NAMES[theme]);
+};
+
+applyView();
+boot();
+})();
+</script>
+</body>
+</html>
